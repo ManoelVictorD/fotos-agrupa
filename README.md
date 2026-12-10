@@ -49,7 +49,7 @@ O agrupamento é o dado dos testes de ponta a ponta: o `console-check` do CI abr
 
 ## Como rodar em 5 minutos
 
-Pré-requisito: **Node ≥ 24.22.3** (o patch de segurança vigente — ver `scripts/setup-env.sh`, que baixa o binário oficial para `~/workspace/toolchain` se o Node do sistema for mais antigo).
+Pré-requisito: **Node ≥ 24.24.0** (o patch de segurança vigente — ver `scripts/setup-env.sh`, que baixa o binário oficial para `~/workspace/toolchain` se o Node do sistema for mais antigo).
 
 ```bash
 git clone https://github.com/ManoelVictorD/fotos-agrupa.git
