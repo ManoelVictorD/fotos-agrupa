@@ -28,6 +28,14 @@ const RUNS = Number(
   ).process?.env?.['FUZZ_RUNS'] ?? 1000,
 );
 
+// Sem regex de caracteres de controle (o ESLint `no-control-regex` barra
+// `[\u0000-\u001f]` mesmo quando intencional): a checagem é por code point.
+const hasControlChar = (s: string): boolean =>
+  [...s].some((ch) => {
+    const code = ch.codePointAt(0) ?? 0;
+    return (code >= 0x00 && code <= 0x1f) || code === 0x7f;
+  });
+
 describe('fuzzing da validação de entrada (A46)', () => {
   it('validadores de string nunca lançam e respeitam o contrato', () => {
     fc.assert(
@@ -39,7 +47,7 @@ describe('fuzzing da validação de entrada (A46)', () => {
           expect(trimmed.length).toBeGreaterThanOrEqual(1);
           expect(trimmed.length).toBeLessThanOrEqual(60);
           expect(trimmed).not.toMatch(/[/\\]/);
-          expect(trimmed).not.toMatch(/[\u0000-\u001f\u007f]/);
+          expect(hasControlChar(trimmed)).toBe(false);
           expect(trimmed).not.toBe('.');
           expect(trimmed).not.toBe('..');
         }
@@ -47,7 +55,7 @@ describe('fuzzing da validação de entrada (A46)', () => {
         expect(sanitized.length).toBeGreaterThanOrEqual(1);
         expect(sanitized.length).toBeLessThanOrEqual(60);
         expect(sanitized).not.toMatch(/[/\\:*?"<>|]/);
-        expect(sanitized).not.toMatch(/[\u0000-\u001f\u007f]/);
+        expect(hasControlChar(sanitized)).toBe(false);
         expect(sanitized.endsWith('.')).toBe(false);
         expect(typeof isAllowedImageFile(value)).toBe('boolean');
         if (isAllowedImageFile(value)) {
