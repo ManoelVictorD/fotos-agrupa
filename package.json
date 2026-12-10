@@ -50,14 +50,15 @@
     "electron-builder": "26.18.0",
     "eslint": "9.39.1",
     "eslint-plugin-react-hooks": "7.0.1",
+    "fake-indexeddb": "^6.2.0",
+    "fast-check": "^4.11.0",
     "globals": "16.5.0",
     "jsdom": "27.4.0",
     "playwright-core": "1.65.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.48.1",
     "vite": "6.4.6",
-    "vitest": "^4.1.12",
-    "fake-indexeddb": "^6.2.0"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=24.24.0"
