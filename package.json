@@ -34,7 +34,7 @@
     "@vladmandic/face-api": "1.7.15",
     "jszip": "3.10.2",
     "react": "19.2.1",
-    "react-dom": "19.2.1"
+    "react-dom": "19.3.1"
   },
   "description": "Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.",
   "devDependencies": {
@@ -44,7 +44,7 @@
     "@testing-library/react": "16.3.0",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "5.1.2",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
