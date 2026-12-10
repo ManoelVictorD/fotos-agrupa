@@ -121,6 +121,18 @@ se parecem entre si, dentro da pasta do usuário.
   `crypt-validater`, `node-crypto-validater`, `regex-linter@12.0.0`,
   `connect-express-redis@1.0.1`, `yourtar-cli@2.2.1`) — conferido por grep
   no `package-lock.json` antes do push.
+- **Binários vendados (`public/tfjs-backend-wasm*.wasm`, Scorecard
+  BinaryArtifactsID #2/#3):** os dois arquivos são byte-idênticos aos do
+  pacote oficial `@tensorflow/tfjs-backend-wasm` no npm (tarball
+  4.15.0–4.22.0 — o binário é estável entre essas versões), conferido por
+  SHA-256 em 10/12/2026 na auditoria dupla: `tfjs-backend-wasm.wasm`
+  `70a5d516060464e5269f01c74bac1772d6b8ab6cb612acf16b5cdaf61f78d892` e
+  `tfjs-backend-wasm-simd.wasm`
+  `77ebb28a6d34f371dbbf2086b7f2de8994acd8ea5a3cf1fa24d2c26c840cac7b`.
+  São necessários em tempo de execução (`faceEngine.setWasmPaths`, mesma
+  origem, CSP `wasm-unsafe-eval` em §4.5) e não são executáveis opacos sem
+  origem — por isso os alertas #2/#3 foram dispensados como "won't fix"
+  com esta evidência, e não removidos.
 
 ### 4.8 Vazamento de segredo no código (A1/A5)
 
@@ -210,3 +222,5 @@ autorizada para este projeto).
 | Data | O quê | Resultado |
 | ---- | ----- | --------- |
 | 2026-12-10 | Auditoria pré-publicação (criação): baseline A1–A40 + D1–D5, teste adversário (`docs/TESTE-ADVERSARIO.md`), console silencioso por leitura real | Ver relatório final do lote 10/12 |
+| 2026-12-10 | Auditoria dupla pós-publicação (frente 1): CodeQL #10 (`download-models.mjs`, file-system-race) e #8/#9 (`electron/vault.ts`, file-system-race) corrigidos de verdade — `existsSync` + uso trocado por tentativa com tratamento de ENOENT (`clearVault` e `loadVault` no mesmo padrão); #11 (http-to-file-access) mitigado com verificação SHA-256 do download contra MANIFEST (hashes conferidos contra o upstream em 10/12/2026) e dispensado como falso positivo com esta evidência; #2/#3 (BinaryArtifacts) dispensados como "won't fix" — os `.wasm` são byte-idênticos ao tarball oficial `@tensorflow/tfjs-backend-wasm` (ver §4.7) | Alertas #8/#9/#10 fechados pelo novo run do CodeQL no novo HEAD; #11/#2/#3 dispensados com evidência; CI re-verificado verde no novo HEAD; testes 72/72 |
+
