@@ -41,6 +41,9 @@ workflows:
     # pré-instalados no runner) — a lista vazia é o registro de que o
     # workflow foi considerado, não esquecido.
     '.github/workflows/uptime.yml': []
+    '.github/workflows/zap.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25'
 dependencies:
     'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
         ref: 'v5.0.5'
@@ -52,6 +55,11 @@ dependencies:
         commit: 'sha1-9255dc7a253b0ccc959486e2bca901246202afeb'
         owner_id: 44036562
         repo_id: 215566462
+    'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
     'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
         ref: 'v6.0.1'
         commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
@@ -141,6 +149,11 @@ dependencies:
         commit: 'sha1-05b42c624433fc40578a4040d5cf5e36ddca8cde'
         owner_id: 67707773
         repo_id: 421101922
+    'zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25':
+        ref: 'v0.15.0'
+        commit: 'sha1-de8ad967d3548d44ef623df22cf95c3b0baf8b25'
+        owner_id: 6716868
+        repo_id: 245374268
     'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3':
         ref: 'v0.9.0'
         commit: 'sha1-bd12b495c90993a4301c73398142281a61499af3'
