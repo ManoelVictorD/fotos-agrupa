@@ -84,7 +84,13 @@ export function loadVault(userDataPath: string): string | null {
   const iv = payload.subarray(0, 12);
   const tag = payload.subarray(12, 28);
   const cipherText = payload.subarray(28);
-  const decipher = createDecipheriv('aes-256-gcm', key, iv);
+  const decipher = createDecipheriv('aes-256-gcm', key, iv, {
+    // O formato do cofre fixa a tag em 16 bytes (bytes 12–28 do payload):
+    // exigir o comprimento impede que uma tag mais curta seja aceita como
+    // válida (regra Semgrep gcm-no-tag-length). 16 é o padrão do Node, mas
+    // tem que estar explícito — implícito não conta como verificação.
+    authTagLength: 16,
+  });
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(cipherText), decipher.final()]).toString('utf8');
 }

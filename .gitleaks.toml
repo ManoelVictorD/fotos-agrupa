@@ -6,4 +6,7 @@
 # o teste, nunca commitados. Se um segredo real (ou com aparência de real)
 # cair no código, o Gitleaks deve pegar — e o secret scanning do GitHub
 # também bloqueia o push.
-version: 2
+#
+# O arquivo é TOML válido: sem entradas, o Gitleaks usa as regras padrão.
+# (Atenção: "version: 2" é sintaxe YAML e quebra o parser TOML — foi o
+# que derrubou este job no primeiro CI, em 10/12/2026.)

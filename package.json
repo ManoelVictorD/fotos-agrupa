@@ -25,7 +25,8 @@
       "icon": "build/icon.png",
       "syncDesktopName": true
     },
-    "productName": "Fotos Agrupa"
+    "productName": "Fotos Agrupa",
+    "publish": null
   },
   "dependencies": {
     "@fontsource/fraunces": "5.3.1",
