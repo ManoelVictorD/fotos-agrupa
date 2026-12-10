@@ -1,0 +1,23 @@
+# Dependências e build
+node_modules/
+dist/
+dist-electron/
+release/
+coverage/
+*.tsbuildinfo
+
+# Dados locais do usuário — NUNCA entram no repo (D4: o cofre criptografado
+# e a chave local vivem só na máquina do usuário).
+*.vault
+.fotos-agrupa-key
+fotos-agrupa-data/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

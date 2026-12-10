@@ -18,7 +18,7 @@ O **Fotos Agrupa** resolve isso de outro jeito: ele escaneia uma pasta do seu co
 
 - **Escaneia uma pasta** (Electron: diálogo do sistema; web: seletor de pasta) com tetos de segurança: até 5.000 fotos, 50 MB por arquivo, sem seguir symlink que escape da pasta.
 - **Detecta rostos e calcula embeddings** (face-api.js: TinyFaceDetector + faceRecognitionNet, 128 dimensões) — tudo local, com barra de progresso.
-- **Agrupa por pessoa** (distância euclidiana, limiar 0,6 ajustável na interface) e mostra cada pessoa com o rosto de capa, o número de fotos e o número de rostos.
+- **Agrupa por pessoa** (distância euclidiana, limiar 0,5 ajustável na interface) e mostra cada pessoa com o rosto de capa, o número de fotos e o número de rostos.
 - **Nomear, mesclar, corrigir**: dê nome a cada pessoa; junte dois grupos que são a mesma pessoa; mova um rosto para outra pessoa (ou para uma pessoa nova); marque "não é esta pessoa" quando o modelo errar.
 - **Fotos sem rosto e rostos sem grupo**: telas próprias para paisagens/objetos e para os rostos que você tirou de um grupo.
 - **Busca por nome** (sem acento, sem maiúscula) e filtro "sem nome".

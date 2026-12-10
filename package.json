@@ -1,0 +1,91 @@
+{
+  "build": {
+    "appId": "com.manoelvictor.fotosagrupa",
+    "directories": {
+      "output": "release"
+    },
+    "extraResources": [
+      {
+        "from": "public/demo-photos",
+        "to": "demo-photos"
+      }
+    ],
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Graphics",
+      "description": "Organização local de fotos por rosto — 100% offline e privada.",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "syncDesktopName": true
+    },
+    "productName": "Fotos Agrupa"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "5.3.1",
+    "@fontsource/inter": "5.3.1",
+    "@vladmandic/face-api": "1.7.15",
+    "jszip": "3.10.2",
+    "react": "19.2.1",
+    "react-dom": "19.2.1"
+  },
+  "description": "Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.",
+  "devDependencies": {
+    "@eslint/js": "9.39.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "eslint": "9.39.1",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "globals": "16.5.0",
+    "jsdom": "27.4.0",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.1",
+    "vite": "6.4.6",
+    "vitest": "^4.1.12",
+    "fake-indexeddb": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "main": "dist-electron/electron/main.js",
+  "name": "fotos-agrupa",
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8",
+    "tinypool": "2.2.0",
+    "tar": "^8.1.7"
+  },
+  "private": true,
+  "scripts": {
+    "build": "npm run build:electron && vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build:web": "vite build",
+    "console-check": "node scripts/console-check.mjs",
+    "dev": "vite",
+    "dev:electron": "npm run build:electron && electron .",
+    "dist": "npm run build && electron-builder --linux AppImage deb",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "start": "electron .",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "version": "1.0.0",
+  "homepage": "https://github.com/ManoelVictorD/fotos-agrupa",
+  "author": "Manoel Victor Duarte <victorduarterabelo@gmail.com>",
+  "desktopName": "Fotos Agrupa"
+}

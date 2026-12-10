@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fotos Agrupa — suas fotos, suas pessoas, só no seu computador</title>
+    <meta
+      name="description"
+      content="Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem."
+    />
+    <!--
+      CSP via meta (o GitHub Pages não permite header): restritiva, sem
+      unsafe-inline/unsafe-eval. `frame-ancestors` NÃO entra aqui — a
+      diretiva só vale por header HTTP e geraria mensagem no console
+      (baseline A39); a proteção de framing é o frame-buster em
+      ./frame-buster.js, registrado no THREAT-MODEL.md.
+      `connect-src 'self'`: o app busca os modelos faciais e as fotos de
+      demonstração na MESMA origem (fetch local) — sem isso a detecção não
+      carrega. Origem externa continua bloqueada: o console-check do CI
+      falha se houver qualquer requisição fora de localhost.
+      `'wasm-unsafe-eval'` em script-src: o TensorFlow.js precisa compilar
+      WebAssembly para o backend wasm (fallback quando não há WebGL). É
+      o token específico para Wasm — NÃO é `'unsafe-eval'`: eval de JS
+      continua proibido.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script src="./frame-buster.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
