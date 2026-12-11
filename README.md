@@ -1,4 +1,3 @@
-HTTP 200 — file README.md (6152 bytes, sha ee7021bfd6ce387747703260304a6dfd516eef3e):
 # Fotos Agrupa
 
 [![CI](https://github.com/ManoelVictorD/fotos-agrupa/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelVictorD/fotos-agrupa/actions/workflows/ci.yml)
@@ -95,4 +94,5 @@ O modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md) e a p
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
 
