@@ -11,13 +11,40 @@
 // e nunca junto de dado que identifique o usuário fora da máquina).
 
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, renameSync, openSync, writeSync, fsyncSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { safeStorage } from 'electron';
 
 const VAULT_FILE = 'fotos-agrupa.vault';
 const KEY_FILE = '.fotos-agrupa-key';
 const ENCRYPTED_KEY_FILE = '.fotos-agrupa-key.enc';
+
+/**
+ * Escrita atômica (passada 4): grava num temporário no MESMO diretório,
+ * dá fsync, e renomeia por cima do destino. Um crash no meio da escrita
+ * deixa o arquivo antigo intacto — nunca um cofre (ou chave) pela metade.
+ * A permissão é fixada no temporário ANTES do rename, então o arquivo
+ * final já nasce 0600 (antes, o chmod vinha depois do write).
+ */
+export function writeFileAtomic(path: string, data: string | Buffer, mode: number): void {
+  const tmp = `${path}.tmp-${process.pid}-${randomBytes(4).toString('hex')}`;
+  const fd = openSync(tmp, 'w', mode);
+  try {
+    // writeSync não aceita `string | Buffer` (nenhum overload casa a
+    // união): normaliza para Buffer antes de escrever.
+    const buf = typeof data === 'string' ? Buffer.from(data, 'utf8') : data;
+    writeSync(fd, buf);
+    fsyncSync(fd);
+    closeSync(fd);
+    renameSync(tmp, path);
+  } catch (err) {
+    // Falha em qualquer ponto: fecha e remove o temporário (que pode
+    // conter segredo) — nada pela metade é publicado no destino.
+    try { closeSync(fd); } catch { /* já fechado */ }
+    try { unlinkSync(tmp); } catch { /* o temporário pode nem existir */ }
+    throw err;
+  }
+}
 
 export interface VaultInfo {
   /** Como a chave está guardada: cofre do SO ou arquivo 0600 (fallback). */
@@ -44,8 +71,7 @@ function getOrCreateKey(userDataPath: string): { key: Buffer; storage: 'safe-sto
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
     }
     const key = randomBytes(32);
-    writeFileSync(encPath, safeStorage.encryptString(key.toString('base64')));
-    chmodSync(encPath, 0o600);
+    writeFileAtomic(encPath, safeStorage.encryptString(key.toString('base64')), 0o600);
     // Migração: apaga chave antiga em arquivo, se existir (ENOENT = já não existe).
     try {
       unlinkSync(rawPath);
@@ -61,8 +87,7 @@ function getOrCreateKey(userDataPath: string): { key: Buffer; storage: 'safe-sto
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
   }
   const key = randomBytes(32);
-  writeFileSync(rawPath, key);
-  chmodSync(rawPath, 0o600);
+  writeFileAtomic(rawPath, key, 0o600);
   return { key, storage: 'file-0600' };
 }
 
@@ -85,8 +110,9 @@ export function saveVault(userDataPath: string, plaintextJson: string): VaultInf
   const tag = cipher.getAuthTag();
   const payload = Buffer.concat([iv, tag, cipherText]).toString('base64');
   const path = vaultPath(userDataPath);
-  writeFileSync(path, payload, 'utf8');
-  chmodSync(path, 0o600);
+  // Escrita atômica (passada 4): um crash no meio do writeFileSync
+  // corrompia o cofre (biblioteca perdida). O rename publica tudo ou nada.
+  writeFileAtomic(path, payload, 0o600);
   return { keyStorage: storage, exists: true };
 }
 

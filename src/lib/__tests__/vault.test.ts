@@ -15,7 +15,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-import { mkdtempSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, rmSync, statSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { clearVault, loadVault, saveVault, vaultInfo } from '../../../electron/vault';
@@ -71,5 +71,19 @@ describe('vault (safeStorage disponível)', () => {
     saveVault(userData, '{"a":1}');
     const mode = statSync(join(userData, 'fotos-agrupa.vault')).mode & 0o777;
     expect(mode).toBe(0o600);
+  });
+
+  it('a escrita é atômica: nenhum temporário fica para trás', () => {
+    // Passada 4: o save grava num .tmp e renomeia por cima — depois do
+    // save (inclusive do segundo, por cima do primeiro) não pode restar
+    // temporário no diretório, e o cofre continua legível.
+    saveVault(userData, '{"a":1}');
+    saveVault(userData, '{"a":2}');
+    const arquivos = readdirSync(userData);
+    expect(arquivos.filter((f) => f.includes('.tmp-'))).toEqual([]);
+    expect(loadVault(userData)).toBe('{"a":2}');
+    // A chave cifrada também é escrita atomicamente e nasce 0600.
+    const keyMode = statSync(join(userData, '.fotos-agrupa-key.enc')).mode & 0o777;
+    expect(keyMode).toBe(0o600);
   });
 });
