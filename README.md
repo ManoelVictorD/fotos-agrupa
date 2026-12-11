@@ -1,3 +1,4 @@
+HTTP 200 — file README.md (6152 bytes, sha ee7021bfd6ce387747703260304a6dfd516eef3e):
 # Fotos Agrupa
 
 [![CI](https://github.com/ManoelVictorD/fotos-agrupa/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelVictorD/fotos-agrupa/actions/workflows/ci.yml)
@@ -78,6 +79,10 @@ Se você desligar a internet, o app continua funcionando exatamente igual — po
 
 O modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md) e a política de reporte de vulnerabilidade em [`SECURITY.md`](SECURITY.md). A arquitetura está em [`docs/architecture.md`](docs/architecture.md).
 
+## Segurança
+
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/stuff/traffic/vuit0g0lkvnmo2noq7zmucvpr/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+
 ## Roadmap
 
 - [ ] Reagrupamento incremental ao adicionar fotos novas a uma biblioteca existente (hoje o escaneamento recria a biblioteca).
@@ -90,3 +95,4 @@ O modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md) e a p
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+

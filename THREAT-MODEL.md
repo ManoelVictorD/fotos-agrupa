@@ -1,3 +1,4 @@
+HTTP 200 — file THREAT-MODEL.md (14200 bytes, sha 3555daffd6a7c48d9e485c908259b0ba37c1eabd):
 # Modelo de ameaça — Fotos Agrupa
 
 > Desktop app (Electron) + demo web (GitHub Pages). Tudo local, tudo
@@ -159,6 +160,10 @@ se parecem entre si, dentro da pasta do usuário.
   ("Acesso negado", "Foto ilegível"); stack traces ficam no processo main
   (log local, sem envio); a interface mostra só o essencial ao usuário.
 
+### 4.11 Sondagem silenciosa do repositório — canary token (A49)
+
+- **A49 (canary tokens):** PLANTADA 11/12 — URL: https://canarytokens.com/stuff/traffic/vuit0g0lkvnmo2noq7zmucvpr/contact.php, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se a URL for acessada, um alerta vai para o e-mail de monitoramento.
+
 ## 5. Mapa OWASP Top 10:2025 (baseline A30)
 
 | Categoria | Achado / cobertura |
@@ -224,3 +229,4 @@ autorizada para este projeto).
 | 2026-12-10 | Auditoria pré-publicação (criação): baseline A1–A40 + D1–D5, teste adversário (`docs/TESTE-ADVERSARIO.md`), console silencioso por leitura real | Ver relatório final do lote 10/12 |
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): CodeQL #10 (`download-models.mjs`, file-system-race) e #8/#9 (`electron/vault.ts`, file-system-race) corrigidos de verdade — `existsSync` + uso trocado por tentativa com tratamento de ENOENT (`clearVault` e `loadVault` no mesmo padrão); #11 (http-to-file-access) mitigado com verificação SHA-256 do download contra MANIFEST (hashes conferidos contra o upstream em 10/12/2026) — o CodeQL fechou o #11 como corrigido no run do novo HEAD e re-detectou o mesmo fluxo na nova localização como #12, dispensado como falso positivo com esta evidência (URL fixa + allowlist fixa + hash verificado antes de gravar; o CodeQL não modela a verificação de hash como sanitizante); #2/#3 (BinaryArtifacts) dispensados como "won't fix" — os `.wasm` são byte-idênticos ao tarball oficial `@tensorflow/tfjs-backend-wasm` (ver §4.7) | Alertas #8/#9/#10/#11 fechados pelo novo run do CodeQL no novo HEAD; #12/#2/#3 dispensados com evidência; CI re-verificado verde no novo HEAD; testes 72/72 |
 | 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines`, CI (`setup-node`), pages.yml, README e `scripts/setup-env.sh` (binário oficial 24.24.0) | CI re-verificado verde no novo HEAD |
+
