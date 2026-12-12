@@ -94,3 +94,37 @@ describe('isValidLibraryState', () => {
     expect(isValidLibraryState('{"version":1}')).toBe(false);
   });
 });
+
+describe('isValidLibraryState — validação profunda (auditoria 12/12)', () => {
+  const fotoValida = {
+    id: 'abc', path: '/fotos/a.jpg', name: 'a.jpg', size: 10, modifiedAt: 1,
+    width: 100, height: 100, thumb: '', ignored: false,
+    faces: [{
+      key: 'abc:0', box: { x: 0, y: 0, width: 10, height: 10 },
+      descriptor: Array.from({ length: 128 }, () => 0.1), score: 0.9,
+    }],
+  };
+  const grupoValido = { id: 'g1', name: 'Lúcia', faceKeys: ['abc:0'], coverFaceKey: 'abc:0', createdAt: 1 };
+  const estado = (photos: unknown[], groups: unknown[] = [], ungroupedFaceKeys: unknown[] = []) => ({
+    version: 1, rootLabel: 'pasta', scannedAt: 1, photos, groups, ungroupedFaceKeys,
+  });
+
+  it('aceita estado completo válido', () => {
+    expect(isValidLibraryState(estado([fotoValida], [grupoValido]))).toBe(true);
+  });
+
+  it('rejeita photos:[null] e itens rasos (antes passava)', () => {
+    expect(isValidLibraryState(estado([null]))).toBe(false);
+    expect(isValidLibraryState(estado([{ id: 'x' }]))).toBe(false);
+    expect(isValidLibraryState(estado([], [null]))).toBe(false);
+    expect(isValidLibraryState(estado([], [], [null]))).toBe(false);
+  });
+
+  it('rejeita descriptor errado, score fora de 0–1 e id duplicado', () => {
+    const ruim = { ...fotoValida, faces: [{ ...fotoValida.faces[0], descriptor: [1, 2, 3] }] };
+    expect(isValidLibraryState(estado([ruim]))).toBe(false);
+    const scoreRuim = { ...fotoValida, faces: [{ ...fotoValida.faces[0], score: 2 }] };
+    expect(isValidLibraryState(estado([scoreRuim]))).toBe(false);
+    expect(isValidLibraryState(estado([fotoValida, fotoValida]))).toBe(false);
+  });
+});

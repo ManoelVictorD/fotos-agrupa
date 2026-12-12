@@ -6,6 +6,7 @@
 // e o cofre vive no IndexedDB. Nos dois casos, nada sai da máquina.
 
 import { loadLibraryWeb, saveLibraryWeb, clearLibraryWeb } from './vault-web';
+import { isValidLibraryState } from './validate';
 import type { LibraryState } from './types';
 
 export type Environment = 'electron' | 'web';
@@ -122,7 +123,9 @@ export function electronSource(): PhotoSource {
       if (!raw) return null;
       try {
         const parsed: unknown = JSON.parse(raw);
-        return parsed as LibraryState;
+        // Mesma validação profunda do modo web: cofre corrompido não
+        // vira biblioteca pela metade.
+        return isValidLibraryState(parsed) ? (parsed as unknown as LibraryState) : null;
       } catch {
         return null;
       }

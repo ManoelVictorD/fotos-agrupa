@@ -183,3 +183,31 @@ describe('ungroupFace', () => {
     expect(next.groups.flatMap((g) => g.faceKeys)).not.toContain(faceKey);
   });
 });
+
+describe('clusterFaces — poda e embedding inválido (auditoria 12/12)', () => {
+  it('ignora embedding com NaN/Infinity', () => {
+    const comNan = Array.from({ length: 128 }, () => Number.NaN);
+    const groups = clusterFaces([
+      { key: 'ok', descriptor: descriptor(1) },
+      { key: 'nan', descriptor: comNan },
+    ]);
+    expect(groups.flat()).toEqual(['ok']);
+  });
+
+  it('muitas cópias do mesmo rosto viram um grupo só (poda por componente)', () => {
+    const base = descriptor(3);
+    const faces = Array.from({ length: 500 }, (_, i) => ({ key: `f${i}`, descriptor: [...base] }));
+    const groups = clusterFaces(faces);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toHaveLength(500);
+  });
+
+  it('limiar inválido não agrupa nada', () => {
+    const faces = [
+      { key: 'a', descriptor: descriptor(1) },
+      { key: 'b', descriptor: descriptor(1) },
+    ];
+    expect(clusterFaces(faces, Number.NaN)).toHaveLength(2);
+    expect(clusterFaces(faces, 0)).toHaveLength(2);
+  });
+});

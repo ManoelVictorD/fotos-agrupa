@@ -2,10 +2,10 @@
 // @vitest-environment node
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { isAllowedImagePath, isPathInsideRoot, resolveSafePath } from '../../../electron/paths';
+import { isAllowedImagePath, isPathInsideRoot, readFileWithCap, resolveSafePath, resolveStaticFile } from '../../../electron/paths';
 
 let root: string;
 let outside: string;
@@ -67,5 +67,48 @@ describe('resolveSafePath', () => {
     expect(resolveSafePath([root], join(outside, 'secreto.jpg'))).toBeNull();
     expect(resolveSafePath([root], join(root, 'inexistente.jpg'))).toBeNull();
     expect(resolveSafePath([root], join(root, '..', 'etc', 'passwd'))).toBeNull();
+  });
+});
+
+// Regressões da auditoria 12/12 — protocolo fotosapp:// sem checagem de
+// prefixo lia arquivo fora do dist (bloqueante).
+describe('resolveStaticFile (protocolo local)', () => {
+  const EXT = ['.html', '.js', '.json', '.bin', '.jpg'];
+
+  it('serve arquivo dentro da raiz', () => {
+    writeFileSync(join(root, 'index.html'), '<html></html>');
+    expect(resolveStaticFile(root, '/index.html', EXT)).toBe(join(root, 'index.html'));
+  });
+
+  it('rejeita ../ que escapa da raiz (o caso %2e%2e%2f já decodificado)', () => {
+    writeFileSync(join(outside, 'chave-vault.txt'), 'segredo');
+    expect(resolveStaticFile(root, '/../chave-vault.txt', EXT)).toBeNull();
+    expect(resolveStaticFile(root, '/sub/../../chave-vault.txt', EXT)).toBeNull();
+  });
+
+  it('rejeita pasta irmã com prefixo parecido e symlink para fora', () => {
+    symlinkSync(join(outside, 'secreto.jpg'), join(root, 'atalho.jpg'));
+    expect(resolveStaticFile(root, '/atalho.jpg', EXT)).toBeNull();
+  });
+
+  it('rejeita diretório e extensão fora da allowlist', () => {
+    mkdirSync(join(root, 'pasta.html'));
+    writeFileSync(join(root, 'segredo.txt'), 'x');
+    expect(resolveStaticFile(root, '/pasta.html', EXT)).toBeNull();
+    expect(resolveStaticFile(root, '/segredo.txt', EXT)).toBeNull();
+    expect(resolveStaticFile(root, '/', EXT)).toBeNull();
+  });
+});
+
+describe('readFileWithCap', () => {
+  it('lê até o teto e rejeita acima dele sem alocar tudo', () => {
+    writeFileSync(join(root, 'pequena.jpg'), Buffer.alloc(100, 7));
+    expect(readFileWithCap(join(root, 'pequena.jpg'), 100)).toHaveLength(100);
+    expect(readFileWithCap(join(root, 'pequena.jpg'), 99)).toBeNull();
+  });
+
+  it('rejeita diretório', () => {
+    mkdirSync(join(root, 'dir.jpg'));
+    expect(readFileWithCap(join(root, 'dir.jpg'), 1000)).toBeNull();
   });
 });

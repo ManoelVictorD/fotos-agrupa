@@ -69,3 +69,15 @@ describe('scanFolder', () => {
     expect(paths).toEqual(sorted);
   });
 });
+
+describe('scanFolder — ciclo de symlink (auditoria 12/12)', () => {
+  it('symlink de pasta para ancestral não duplica nem entra em ciclo', () => {
+    mkdirSync(join(root, 'a'));
+    writeFileSync(join(root, 'a', 'foto-a.jpg'), Buffer.alloc(10, 9));
+    symlinkSync(root, join(root, 'a', 'volta'));
+    symlinkSync(join(root, 'a'), join(root, 'atalho-a'));
+    const result = scanFolder(root);
+    const names = result.photos.map((p) => p.name).sort();
+    expect(names).toEqual(['foto-a.jpg', 'foto1.jpg', 'foto2.PNG', 'foto3.webp']);
+  });
+});

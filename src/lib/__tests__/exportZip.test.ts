@@ -67,3 +67,9 @@ describe('buildGroupZip', () => {
     expect(zip!.fileName).toBe('sem-nome.zip');
   });
 });
+
+describe('buildGroupZip — teto de memória (auditoria 12/12)', () => {
+  it('rejeita grupo acima do teto em vez de estourar a memória', async () => {
+    await expect(buildGroupZip(makeState(), 'g1', readPhoto, 10)).rejects.toThrow(/256 MB/);
+  });
+});

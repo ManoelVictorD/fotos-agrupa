@@ -59,13 +59,43 @@ export interface FaceInput {
  * Agrupa rostos por similaridade de embedding. Devolve os grupos como
  * listas de chaves, ordenados pelo maior grupo primeiro.
  */
+/**
+ * Distância euclidiana ao quadrado com corte antecipado: para de somar
+ * assim que a soma parcial já passa do limiar ao quadrado — o resultado
+ * exato não importa, só se ficou abaixo do limiar. É a poda que evita o
+ * custo cheio de 128 dimensões em cada par distante (auditoria 12/12).
+ */
+function squaredDistanceBelow(a: readonly number[], b: readonly number[], limitSquared: number): boolean {
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const d = a[i] - b[i];
+    sum += d * d;
+    if (sum >= limitSquared) return false;
+  }
+  return sum < limitSquared;
+}
+
 export function clusterFaces(faces: FaceInput[], threshold: number = CLUSTER_THRESHOLD): string[][] {
-  const valid = faces.filter((f) => Array.isArray(f.descriptor) && f.descriptor.length === 128);
+  // Embedding com NaN/Infinity é inválido (antes: distância NaN nunca
+  // agrupava, mas o rosto entrava como grupo fantasma de 1).
+  const valid = faces.filter(
+    (f) =>
+      Array.isArray(f.descriptor) &&
+      f.descriptor.length === 128 &&
+      f.descriptor.every((n) => Number.isFinite(n)),
+  );
   const uf = new UnionFind(valid.length);
-  for (let i = 0; i < valid.length; i += 1) {
-    for (let j = i + 1; j < valid.length; j += 1) {
-      if (euclideanDistance(valid[i].descriptor, valid[j].descriptor) < threshold) {
-        uf.union(i, j);
+  const limitSquared = threshold * threshold;
+  if (Number.isFinite(limitSquared) && threshold > 0) {
+    for (let i = 0; i < valid.length; i += 1) {
+      for (let j = i + 1; j < valid.length; j += 1) {
+        // Poda: par já no mesmo grupo não precisa de distância — em
+        // biblioteca com muitas fotos da mesma pessoa, isso corta a
+        // maioria dos pares do O(n²).
+        if (uf.find(i) === uf.find(j)) continue;
+        if (squaredDistanceBelow(valid[i].descriptor, valid[j].descriptor, limitSquared)) {
+          uf.union(i, j);
+        }
       }
     }
   }

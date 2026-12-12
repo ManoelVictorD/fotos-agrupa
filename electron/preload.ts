@@ -23,7 +23,6 @@ export interface FotosAgrupaApi {
     chrome: string;
     node: string;
     vault: import('./vault').VaultInfo;
-    userData: string;
   }>;
 }
 

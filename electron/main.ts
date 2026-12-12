@@ -13,12 +13,12 @@
 // WebGL; connect-src 'self' — só a mesma origem: o app busca os modelos
 // faciais locais por fetch; origem externa segue bloqueada).
 
-import { app, BrowserWindow, dialog, ipcMain, protocol, session } from 'electron';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { app, BrowserWindow, dialog, ipcMain, protocol, session, type IpcMainInvokeEvent } from 'electron';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
-import { clearVault, loadVault, saveVault, vaultInfo } from './vault';
+import { clearVault, loadVault, saveVault, vaultInfo, writeFileAtomic } from './vault';
 import { scanFolder } from './scanner';
-import { resolveSafePath } from './paths';
+import { readFileWithCap, resolveSafePath, resolveStaticFile } from './paths';
 import { MAX_FILE_SIZE_BYTES } from '../src/lib/types';
 import { sanitizeExportName } from '../src/lib/validate';
 
@@ -27,8 +27,17 @@ const CSP =
   "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'none'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 
 let mainWindow: BrowserWindow | null = null;
-/** Raízes aprovadas para leitura de fotos: pastas escaneadas + demo. */
-const approvedRoots = new Set<string>();
+/** Raízes aprovadas para leitura de fotos: pasta escaneada -> quando foi
+ * aprovada (epoch ms). Expiram (auditoria 12/12): antes a lista vivia
+ * para sempre em approved-roots.json e nem o vault:clear apagava. */
+const approvedRoots = new Map<string, number>();
+const APPROVED_ROOT_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
+const MAX_APPROVED_ROOTS = 20;
+/** Pastas escolhidas no diálogo nativo aguardando o scan:folder. O
+ * renderer só escaneia o que a pessoa escolheu no diálogo — caminho
+ * inventado pelo renderer é rejeitado. Uso único, validade curta. */
+const dialogApprovedFolders = new Map<string, number>();
+const DIALOG_APPROVAL_TTL_MS = 5 * 60 * 1000;
 
 /** As raízes aprovadas sobrevivem ao reinício (userData) para a biblioteca
  * carregada do cofre continuar legível sem novo escaneamento. */
@@ -36,15 +45,41 @@ function approvedRootsPath(): string {
   return join(app.getPath('userData'), 'approved-roots.json');
 }
 
+function pruneApprovedRoots(now: number): void {
+  for (const [root, approvedAt] of approvedRoots) {
+    if (now - approvedAt > APPROVED_ROOT_TTL_MS) approvedRoots.delete(root);
+  }
+  // Mantém só as mais recentes.
+  const sorted = [...approvedRoots.entries()].sort((a, b) => b[1] - a[1]);
+  approvedRoots.clear();
+  for (const [root, approvedAt] of sorted.slice(0, MAX_APPROVED_ROOTS)) {
+    approvedRoots.set(root, approvedAt);
+  }
+}
+
 function loadApprovedRoots(): void {
   try {
     const raw = readFileSync(approvedRootsPath(), 'utf8');
     const parsed: unknown = JSON.parse(raw);
+    const now = Date.now();
     if (Array.isArray(parsed)) {
       for (const entry of parsed) {
-        if (typeof entry === 'string' && existsSync(entry)) approvedRoots.add(entry);
+        // Formato atual: { path, approvedAt }. Formato antigo (só a
+        // string): migra com approvedAt = agora — passa a expirar.
+        if (typeof entry === 'string' && existsSync(entry)) {
+          approvedRoots.set(entry, now);
+        } else if (
+          typeof entry === 'object' && entry !== null &&
+          typeof (entry as { path?: unknown }).path === 'string' &&
+          typeof (entry as { approvedAt?: unknown }).approvedAt === 'number' &&
+          existsSync((entry as { path: string }).path)
+        ) {
+          const e = entry as { path: string; approvedAt: number };
+          approvedRoots.set(e.path, e.approvedAt);
+        }
       }
     }
+    pruneApprovedRoots(now);
   } catch {
     // Sem arquivo ainda (primeira execução) — começa vazio.
   }
@@ -53,9 +88,20 @@ function loadApprovedRoots(): void {
 function saveApprovedRoots(): void {
   try {
     mkdirSync(app.getPath('userData'), { recursive: true });
-    writeFileSync(approvedRootsPath(), JSON.stringify([...approvedRoots]), 'utf8');
+    const entries = [...approvedRoots.entries()].map(([path, approvedAt]) => ({ path, approvedAt }));
+    writeFileAtomic(approvedRootsPath(), JSON.stringify(entries), 0o600);
   } catch {
     // Falha ao persistir raízes não impede o app — o escaneamento atual segue.
+  }
+}
+
+function clearApprovedRoots(): void {
+  approvedRoots.clear();
+  dialogApprovedFolders.clear();
+  try {
+    unlinkSync(approvedRootsPath());
+  } catch {
+    // Já não existe — nada a apagar.
   }
 }
 
@@ -84,7 +130,14 @@ const MIME: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+  '.bin': 'application/octet-stream',
+  '.avif': 'image/avif',
+  '.bmp': 'image/bmp',
 };
+
+/** Extensões que o protocolo local pode servir — nada fora dist/models. */
+const STATIC_ALLOWED_EXTENSIONS = Object.keys(MIME);
 
 function registerProtocol(): void {
   protocol.registerSchemesAsPrivileged([
@@ -92,28 +145,43 @@ function registerProtocol(): void {
   ]);
   app.whenReady().then(() => {
     protocol.handle(SCHEME, (request) => {
-      const url = new URL(request.url);
-      let pathname = decodeURIComponent(url.pathname);
-      if (pathname === '/' || pathname === '') pathname = '/index.html';
-      // O renderer (dist) e os modelos vivem em pastas diferentes no pacote.
-      const candidates = [join(distDir(), pathname)];
-      if (pathname.startsWith('/models/')) {
-        candidates.push(join(appRoot(), 'models', pathname.slice('/models/'.length)));
+      const notFound = () =>
+        new Response('Não encontrado', { status: 404, headers: { 'Content-Security-Policy': CSP } });
+      let url: URL;
+      let pathname: string;
+      try {
+        url = new URL(request.url);
+        pathname = decodeURIComponent(url.pathname);
+      } catch {
+        return new Response('Pedido inválido', { status: 400, headers: { 'Content-Security-Policy': CSP } });
       }
-      for (const candidate of candidates) {
-        if (existsSync(candidate) && !candidate.endsWith('/')) {
-          const body = readFileSync(candidate);
+      if (url.hostname !== 'app') return notFound();
+      if (pathname === '/' || pathname === '') pathname = '/index.html';
+      // O renderer (dist) e os modelos vivem em pastas diferentes no
+      // pacote. Cada candidato passa por realpath + prefixo com
+      // separador + allowlist de extensão (resolveStaticFile): caminho
+      // com ../ codificado (%2e%2e%2f) NÃO sai da raiz (bloqueante da
+      // auditoria 12/12 — antes lia arquivo fora do dist).
+      const roots: Array<[string, string]> = [[distDir(), pathname]];
+      if (pathname.startsWith('/models/')) {
+        roots.push([join(appRoot(), 'models'), pathname.slice('/models'.length)]);
+      }
+      for (const [root, rel] of roots) {
+        const safe = resolveStaticFile(root, rel, STATIC_ALLOWED_EXTENSIONS);
+        if (safe) {
+          const body = readFileSync(safe);
           return new Response(body, {
             status: 200,
             headers: {
-              'Content-Type': MIME[extname(candidate).toLowerCase()] ?? 'application/octet-stream',
+              'Content-Type': MIME[extname(safe).toLowerCase()] ?? 'application/octet-stream',
               'Content-Security-Policy': CSP,
               'Cache-Control': 'no-store',
+              'X-Content-Type-Options': 'nosniff',
             },
           });
         }
       }
-      return new Response('Não encontrado', { status: 404, headers: { 'Content-Security-Policy': CSP } });
+      return notFound();
     });
   });
 }
@@ -159,55 +227,102 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
 }
 
+/**
+ * Só a janela principal, no frame principal, na origem do app pode usar
+ * o IPC (auditoria 12/12: scan:folder aceitava qualquer caminho de
+ * qualquer sender/frame). Em dev, a origem é a do FA_DEV_URL.
+ */
+function assertTrustedSender(event: IpcMainInvokeEvent): void {
+  const senderOk = mainWindow !== null && event.sender === mainWindow.webContents;
+  const frameUrl = event.senderFrame?.url ?? '';
+  const devUrl = process.env.FA_DEV_URL;
+  const frameOk =
+    frameUrl.startsWith(`${SCHEME}://app/`) ||
+    (devUrl !== undefined && frameUrl.startsWith(devUrl));
+  if (!senderOk || !frameOk) throw new Error('Origem IPC não autorizada.');
+}
+
 function registerIpc(): void {
   const userData = app.getPath('userData');
 
-  ipcMain.handle('dialog:open-folder', async () => {
+  ipcMain.handle('dialog:open-folder', async (event) => {
+    assertTrustedSender(event);
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
       title: 'Escolha a pasta com as suas fotos',
     });
     if (result.canceled || result.filePaths.length === 0) return null;
+    dialogApprovedFolders.set(result.filePaths[0], Date.now());
     return result.filePaths[0];
   });
 
-  ipcMain.handle('scan:folder', async (_event, folderPath: unknown) => {
+  ipcMain.handle('scan:folder', async (event, folderPath: unknown) => {
+    assertTrustedSender(event);
     if (!isNonEmptyString(folderPath)) throw new Error('Caminho da pasta inválido.');
+    // Só escaneia pasta escolhida no diálogo nativo (uso único): o
+    // renderer não aponta o escaneador para caminho arbitrário.
+    const approvedAt = dialogApprovedFolders.get(folderPath);
+    dialogApprovedFolders.delete(folderPath);
+    if (approvedAt === undefined || Date.now() - approvedAt > DIALOG_APPROVAL_TTL_MS) {
+      throw new Error('Pasta não escolhida no diálogo. Escolha a pasta pelo seletor.');
+    }
     const result = scanFolder(folderPath);
-    approvedRoots.add(result.root);
+    approvedRoots.set(result.root, Date.now());
+    pruneApprovedRoots(Date.now());
     saveApprovedRoots();
     return result;
   });
 
-  ipcMain.handle('photo:read', async (_event, requestedPath: unknown) => {
+  ipcMain.handle('photo:read', async (event, requestedPath: unknown) => {
+    assertTrustedSender(event);
     if (!isNonEmptyString(requestedPath)) throw new Error('Caminho da foto inválido.');
-    const roots = [...approvedRoots, demoDir()];
+    pruneApprovedRoots(Date.now());
+    const roots = [...approvedRoots.keys(), demoDir()];
     const safe = resolveSafePath(roots, requestedPath);
     if (!safe) throw new Error('Acesso negado: foto fora das pastas aprovadas.');
-    const data = readFileSync(safe);
-    if (data.length > MAX_FILE_SIZE_BYTES) throw new Error('Foto maior que o limite de 50 MB.');
+    // Teto conferido no descritor aberto, antes de alocar o arquivo
+    // inteiro (antes: readFileSync completo, teto depois).
+    const data = readFileWithCap(safe, MAX_FILE_SIZE_BYTES);
+    if (!data) throw new Error('Foto maior que o limite de 50 MB.');
     const ext = extname(safe).toLowerCase();
     const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.avif' ? 'image/avif' : ext === '.bmp' ? 'image/bmp' : 'image/jpeg';
     return `data:${mime};base64,${data.toString('base64')}`;
   });
 
-  ipcMain.handle('vault:save', async (_event, plaintextJson: unknown) => {
+  ipcMain.handle('vault:save', async (event, plaintextJson: unknown) => {
+    assertTrustedSender(event);
     if (!isNonEmptyString(plaintextJson)) throw new Error('Conteúdo do cofre inválido.');
     if (plaintextJson.length > 200 * 1024 * 1024) throw new Error('Biblioteca maior que o limite de 200 MB.');
     return saveVault(userData, plaintextJson);
   });
 
-  ipcMain.handle('vault:load', async () => loadVault(userData));
+  ipcMain.handle('vault:load', async (event) => {
+    assertTrustedSender(event);
+    return loadVault(userData);
+  });
 
-  ipcMain.handle('vault:info', async () => vaultInfo(userData));
+  ipcMain.handle('vault:info', async (event) => {
+    assertTrustedSender(event);
+    return vaultInfo(userData);
+  });
 
-  ipcMain.handle('vault:clear', async () => {
+  ipcMain.handle('vault:clear', async (event) => {
+    assertTrustedSender(event);
     clearVault(userData);
+    // Limpar a biblioteca também revoga as raízes aprovadas e apaga o
+    // approved-roots.json (antes ele sobrevivia ao clear).
+    clearApprovedRoots();
     return true;
   });
 
-  ipcMain.handle('export:save-zip', async (_event, fileName: unknown, base64: unknown) => {
+  ipcMain.handle('export:save-zip', async (event, fileName: unknown, base64: unknown) => {
+    assertTrustedSender(event);
     if (!isNonEmptyString(fileName) || !isNonEmptyString(base64)) throw new Error('Argumentos da exportação inválidos.');
+    // Teto do ZIP (256 MB, o mesmo do exportZip) conferido no base64,
+    // antes de decodificar para a memória.
+    if (base64.length > Math.ceil((256 * 1024 * 1024 * 4) / 3) + 4) {
+      throw new Error('O grupo é grande demais para exportar de uma vez (limite de 256 MB).');
+    }
     const safeName = sanitizeExportName(fileName.replace(/\.zip$/i, '')) + '.zip';
     const result = await dialog.showSaveDialog({
       defaultPath: safeName,
@@ -220,7 +335,8 @@ function registerIpc(): void {
     return result.filePath;
   });
 
-  ipcMain.handle('demo:list', async () => {
+  ipcMain.handle('demo:list', async (event) => {
+    assertTrustedSender(event);
     const dir = demoDir();
     if (!existsSync(dir)) return [];
     return readdirSync(dir)
@@ -229,15 +345,19 @@ function registerIpc(): void {
       .map((f) => join(dir, f));
   });
 
-  ipcMain.handle('app:info', async () => ({
-    version: app.getVersion(),
-    platform: process.platform,
-    electron: process.versions.electron,
-    chrome: process.versions.chrome,
-    node: process.versions.node,
-    vault: vaultInfo(userData),
-    userData,
-  }));
+  // Sem userData (auditoria 12/12): o caminho do cofre não é exposto ao
+  // renderer — ele não precisa dele para nada.
+  ipcMain.handle('app:info', async (event) => {
+    assertTrustedSender(event);
+    return {
+      version: app.getVersion(),
+      platform: process.platform,
+      electron: process.versions.electron,
+      chrome: process.versions.chrome,
+      node: process.versions.node,
+      vault: vaultInfo(userData),
+    };
+  });
 }
 
 registerProtocol();

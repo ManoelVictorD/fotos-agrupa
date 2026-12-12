@@ -7,7 +7,7 @@
 // modificação) e o hash SHA-256, que o renderer usa como identidade estável.
 
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, openSync, readdirSync, readSync, realpathSync } from 'node:fs';
 import { basename, extname, join, resolve, sep } from 'node:path';
 import {
   ALLOWED_IMAGE_EXTENSIONS,
@@ -32,8 +32,29 @@ export interface ScanResult {
   truncated: boolean;
 }
 
+/**
+ * SHA-256 em blocos de 1 MiB com teto (auditoria 12/12): antes o arquivo
+ * inteiro era lido para a memória antes de qualquer conferência de
+ * tamanho — um arquivo gigante (ou que cresce durante a leitura) estourava
+ * a memória. Agora a leitura para assim que passa do teto de 50 MB.
+ */
 function sha256File(path: string): string {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
+  const hash = createHash('sha256');
+  const fd = openSync(path, 'r');
+  try {
+    const buffer = Buffer.alloc(1024 * 1024);
+    let total = 0;
+    for (;;) {
+      const read = readSync(fd, buffer, 0, buffer.length, null);
+      if (read === 0) break;
+      total += read;
+      if (total > MAX_FILE_SIZE_BYTES) throw new Error('Foto maior que o limite de 50 MB.');
+      hash.update(buffer.subarray(0, read));
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return hash.digest('hex');
 }
 
 export function scanFolder(rootInput: string): ScanResult {
@@ -44,6 +65,10 @@ export function scanFolder(rootInput: string): ScanResult {
   const realRoot = realpathSync(root);
   const prefix = realRoot.endsWith(sep) ? realRoot : realRoot + sep;
   const photos: ScannedPhoto[] = [];
+  // Diretórios reais já visitados (auditoria 12/12): symlink de pasta
+  // apontando para um ancestral criava ciclo e duplicava as fotos até o
+  // teto de profundidade. Cada diretório real entra uma vez só.
+  const visitedDirs = new Set<string>([realRoot]);
   let skippedTooLarge = 0;
   let skippedOther = 0;
   let truncated = false;
@@ -97,6 +122,18 @@ export function scanFolder(rootInput: string): ScanResult {
         }
       }
       if (stat.isDirectory()) {
+        let realDir: string;
+        try {
+          realDir = realpathSync(full);
+        } catch {
+          skippedOther += 1;
+          continue;
+        }
+        if (visitedDirs.has(realDir)) {
+          skippedOther += 1;
+          continue;
+        }
+        visitedDirs.add(realDir);
         walk(full, depth + 1);
       } else if (stat.isFile()) {
         const ext = extname(entry.name).toLowerCase();
