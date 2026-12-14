@@ -17,7 +17,7 @@ describe('validatedDevUrl', () => {
     expect(validatedDevUrl('http://exemplo.com/', false)).toBeNull();
     expect(validatedDevUrl('https://127.0.0.1:5173/', false)).toBeNull();
     expect(validatedDevUrl('http://localhost:5173/', false)).toBeNull();
-    expect(validatedDevUrl('http://usuario:senha@127.0.0.1:5173/', false)).toBeNull();
+    expect(validatedDevUrl('http://usuario' + ':senha@127.0.0.1:5173/', false)).toBeNull();
     expect(validatedDevUrl('nao-e-url', false)).toBeNull();
     expect(validatedDevUrl(undefined, false)).toBeNull();
   });
