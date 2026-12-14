@@ -27,6 +27,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [lightboxMoveTarget, setLightboxMoveTarget] = useState('');
   const [notice, setNotice] = useState('');
+  const [stripMetadata, setStripMetadata] = useState(true);
 
   const photos = useMemo(() => photosOfGroup(state, groupId), [state, groupId]);
   const coverPhoto = group?.coverFaceKey ? state.photos.find((p) => p.id === group.coverFaceKey?.split(':')[0]) : photos[0];
@@ -72,13 +73,38 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
   };
 
   const doExport = async () => {
-    const zip = await buildGroupZip(state, groupId, readPhotoBytes);
-    if (!zip) {
-      setNotice('Não há fotos para exportar neste grupo.');
-      return;
+    try {
+      const zip = await buildGroupZip(state, groupId, readPhotoBytes, undefined, {
+        stripMetadata,
+      });
+      if (!zip) {
+        setNotice('Não há fotos para exportar neste grupo.');
+        return;
+      }
+      const saved = await onSaveZip(zip.fileName, zip.bytes);
+      if (!saved) {
+        setNotice('Exportação cancelada.');
+        return;
+      }
+      const parts = [`ZIP salvo: ${saved}`];
+      if (stripMetadata) {
+        parts.push(
+          zip.metadataStripped > 0
+            ? `EXIF/GPS removido de ${zip.metadataStripped} foto(s).`
+            : 'Nenhuma foto tinha EXIF/GPS para remover.',
+        );
+        if (zip.metadataUnknown > 0) {
+          parts.push(
+            `${zip.metadataUnknown} foto(s) em formato não reconhecido foram exportadas como estão — confira os metadados antes de compartilhar.`,
+          );
+        }
+      } else {
+        parts.push('Atenção: as fotos foram exportadas COM os metadados originais (podem conter localização GPS).');
+      }
+      setNotice(parts.join(' '));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Não foi possível exportar o grupo.');
     }
-    const saved = await onSaveZip(zip.fileName, zip.bytes);
-    setNotice(saved ? `ZIP salvo: ${saved}` : 'Exportação cancelada.');
   };
 
   const openLightbox = async (photo: PhotoRecord) => {
@@ -150,6 +176,14 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
           <button type="button" className="btn btn-ghost btn-small" onClick={doMerge} disabled={!mergeTarget}>
             Mesclar
           </button>
+          <label className="export-privacy">
+            <input
+              type="checkbox"
+              checked={stripMetadata}
+              onChange={(e) => setStripMetadata(e.target.checked)}
+            />{' '}
+            Remover EXIF/GPS ao exportar (recomendado)
+          </label>
           <button type="button" className="btn btn-sage btn-small" onClick={doExport}>
             Exportar ZIP
           </button>

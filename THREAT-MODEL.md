@@ -229,6 +229,18 @@ autorizada para este projeto).
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): CodeQL #10 (`download-models.mjs`, file-system-race) e #8/#9 (`electron/vault.ts`, file-system-race) corrigidos de verdade — `existsSync` + uso trocado por tentativa com tratamento de ENOENT (`clearVault` e `loadVault` no mesmo padrão); #11 (http-to-file-access) mitigado com verificação SHA-256 do download contra MANIFEST (hashes conferidos contra o upstream em 10/12/2026) — o CodeQL fechou o #11 como corrigido no run do novo HEAD e re-detectou o mesmo fluxo na nova localização como #12, dispensado como falso positivo com esta evidência (URL fixa + allowlist fixa + hash verificado antes de gravar; o CodeQL não modela a verificação de hash como sanitizante); #2/#3 (BinaryArtifacts) dispensados como "won't fix" — os `.wasm` são byte-idênticos ao tarball oficial `@tensorflow/tfjs-backend-wasm` (ver §4.7) | Alertas #8/#9/#10/#11 fechados pelo novo run do CodeQL no novo HEAD; #12/#2/#3 dispensados com evidência; CI re-verificado verde no novo HEAD; testes 72/72 |
 | 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines`, CI (`setup-node`), pages.yml, README e `scripts/setup-env.sh` (binário oficial 24.24.0) | CI re-verificado verde no novo HEAD |
 
+### 4.x Exportação e ambiente de desenvolvimento (auditoria 14/12)
+
+- **EXIF/GPS na exportação:** o ZIP remove metadados por padrão (JPEG
+  APP1/APP12/APP13/COM, PNG eXIf/texto, WebP EXIF/XMP) sem re-encodar;
+  manter os originais é opção explícita com aviso na tela; arquivo
+  reconhecido mas malformado interrompe a exportação (fail-closed) em
+  vez de vazar metadado; formato desconhecido é contado e avisado.
+- **FA_DEV_URL:** só honrada em build não-empacotado e só
+  `http://127.0.0.1` sem credencial (`electron/devUrl.ts`); a origem de
+  IPC é comparada por origem exata, nunca por prefixo. Build empacotado
+  ignora a variável.
+
 ## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
 
 Fechamento da auditoria integral: cobertura declarada **por catálogo e por
@@ -268,7 +280,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
+| 18 | Modelo ML malicioso/pickle | aplicável | 3 modelos faciais versionados em `public/models/*.bin` (~6,8 MB, sem pickle — pesos do face-api.js); SHA-256 conferido em `scripts/download-models.mjs` antes de gravar, `model-scan.yml` em CI e CSP `connect-src 'self'` (modelo só local, sem download em runtime) |
 | 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
@@ -279,7 +291,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 26 | Desktop auto-update/segredo binário | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
+| 29 | Privacidade/LGPD/RIPD | aplicável | embeddings faciais + nomes + miniaturas são dado pessoal sensível (biometria, LGPD art. 11) mesmo 100% local: minimização (só embeddings 128-d e miniaturas, sem foto original no cofre), cofre cifrado AES-256-GCM, exclusão do cofre em 1 clique no painel de privacidade, exportação com EXIF/GPS removido por padrão; RIPD simplificado: finalidade única (organizar as fotos do próprio usuário, na máquina dele), sem compartilhamento nem decisão automatizada sobre terceiros — a base legal do uso doméstico é do usuário |
 | 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
 | 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |

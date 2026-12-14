@@ -22,7 +22,7 @@ O **Fotos Agrupa** resolve isso de outro jeito: ele escaneia uma pasta do seu co
 - **Nomear, mesclar, corrigir**: dê nome a cada pessoa; junte dois grupos que são a mesma pessoa; mova um rosto para outra pessoa (ou para uma pessoa nova); marque "não é esta pessoa" quando o modelo errar.
 - **Fotos sem rosto e rostos sem grupo**: telas próprias para paisagens/objetos e para os rostos que você tirou de um grupo.
 - **Busca por nome** (sem acento, sem maiúscula) e filtro "sem nome".
-- **Exportar por pessoa em ZIP**: as fotos de uma pessoa vão para uma pasta com o nome dela — o formato que qualquer pessoa entende.
+- **Exportar por pessoa em ZIP**: as fotos de uma pessoa vão para uma pasta com o nome dela — o formato que qualquer pessoa entende. **EXIF/GPS é removido por padrão** na exportação (compartilhar o ZIP não vaza sua localização); manter os metadados originais é opção explícita na tela.
 - **Biblioteca de demonstração**: 12 retratos gerados por IA de 4 pessoas fictícias (Lúcia, Rafael, Sofia e Carlos), para testar o agrupamento sem expor as suas fotos.
 - **Cofre local criptografado**: a biblioteca (caminhos, hashes, embeddings, nomes e miniaturas) vive cifrada com AES-256-GCM; a chave fica no cofre do sistema operacional (DPAPI / Keychain / libsecret). O painel de privacidade mostra tudo isso e apaga o cofre em um clique.
 
@@ -80,7 +80,7 @@ O modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md) e a p
 
 ## Segurança
 
-- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/stuff/traffic/vuit0g0lkvnmo2noq7zmucvpr/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/stuff/traffic/vuit0g0lkvnmo2noq7zmucvpr/contact.php, — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Roadmap
 
@@ -96,3 +96,6 @@ O modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md) e a p
 MIT — ver [`LICENSE`](LICENSE).
 
 
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

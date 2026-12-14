@@ -1,5 +1,6 @@
 # Trava automatizada do canário (baseline A49/A56, v2.15 — ordem Manoel 13/12/2026).
-# Falha se a URL https do canário não constar no README e no THREAT-MODEL.
+# Falha se a URL https do canário não constar — idêntica e única —
+# no README e no THREAT-MODEL.
 # Verificação por leitura dos arquivos — a URL do canário NUNCA é acessada.
 name: Trava do canário (A49)
 
@@ -26,16 +27,31 @@ jobs:
           persist-credentials: false
       - name: Conferir URL https do canário (leitura de arquivo, sem acessar a URL)
         run: |
+          # Igualdade, não só presença (auditoria 14/12): README e
+          # THREAT-MODEL têm que plantar EXATAMENTE a mesma URL única,
+          # senão uma das duas pode não estar monitorada. A URL nunca é
+          # impressa no log nem acessada — só contagens e o veredito.
           falhou=0
           for arquivo in README.md THREAT-MODEL.md; do
             if [ ! -f "$arquivo" ]; then
               echo "::error::$arquivo não existe — canário A49 não plantado"
               falhou=1
-            elif ! grep -Eq 'https://[^[:space:])"<>]*canarytokens' "$arquivo"; then
-              echo "::error::URL https do canário ausente em $arquivo (baseline A49)"
-              falhou=1
-            else
-              echo "OK: URL https do canário presente em $arquivo"
             fi
           done
+          if [ "$falhou" -eq 0 ]; then
+            padrao='https://[^[:space:])"<>]*canarytokens[^[:space:])"<>]*'
+            urls_readme=$(grep -Eo "$padrao" README.md | sort -u || true)
+            urls_threat=$(grep -Eo "$padrao" THREAT-MODEL.md | sort -u || true)
+            n_readme=$(printf '%s' "$urls_readme" | grep -c . || true)
+            n_threat=$(printf '%s' "$urls_threat" | grep -c . || true)
+            if [ "$n_readme" != "1" ] || [ "$n_threat" != "1" ]; then
+              echo "::error::canário A49 precisa ser uma URL única em cada arquivo (README: $n_readme, THREAT-MODEL: $n_threat)"
+              falhou=1
+            elif [ "$urls_readme" != "$urls_threat" ]; then
+              echo "::error::URL do canário divergente entre README.md e THREAT-MODEL.md (baseline A49)"
+              falhou=1
+            else
+              echo "OK: mesma URL única do canário em README.md e THREAT-MODEL.md"
+            fi
+          fi
           exit $falhou

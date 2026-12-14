@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { dirname, extname, join } from 'node:path';
 import { clearVault, loadVault, saveVault, vaultInfo, writeFileAtomic } from './vault';
 import { scanFolder } from './scanner';
+import { isDevFrameUrl, validatedDevUrl } from './devUrl';
 import { readFileWithCap, resolveSafePath, resolveStaticFile } from './paths';
 import { MAX_FILE_SIZE_BYTES } from '../src/lib/types';
 import { sanitizeExportName } from '../src/lib/validate';
@@ -212,7 +213,7 @@ function createWindow(): void {
       },
     });
   });
-  const devUrl = process.env.FA_DEV_URL;
+  const devUrl = validatedDevUrl(process.env.FA_DEV_URL, app.isPackaged);
   if (devUrl) {
     void mainWindow.loadURL(devUrl);
   } else {
@@ -230,15 +231,16 @@ function isNonEmptyString(value: unknown): value is string {
 /**
  * Só a janela principal, no frame principal, na origem do app pode usar
  * o IPC (auditoria 12/12: scan:folder aceitava qualquer caminho de
- * qualquer sender/frame). Em dev, a origem é a do FA_DEV_URL.
+ * qualquer sender/frame). Em dev não-empacotado, a origem loopback
+ * validada do FA_DEV_URL também é aceita — comparada por ORIGEM exata,
+ * nunca por prefixo (auditoria 14/12).
  */
 function assertTrustedSender(event: IpcMainInvokeEvent): void {
   const senderOk = mainWindow !== null && event.sender === mainWindow.webContents;
   const frameUrl = event.senderFrame?.url ?? '';
-  const devUrl = process.env.FA_DEV_URL;
+  const devUrl = validatedDevUrl(process.env.FA_DEV_URL, app.isPackaged);
   const frameOk =
-    frameUrl.startsWith(`${SCHEME}://app/`) ||
-    (devUrl !== undefined && frameUrl.startsWith(devUrl));
+    frameUrl.startsWith(`${SCHEME}://app/`) || isDevFrameUrl(frameUrl, devUrl);
   if (!senderOk || !frameOk) throw new Error('Origem IPC não autorizada.');
 }
 
