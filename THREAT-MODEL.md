@@ -303,3 +303,16 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
 | 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+
+## Auditoria quíntupla 15/12/2026 — secret scan (A12/A42)
+
+O run agendado do TruffleHog de 14/12/2026 falhou neste HEAD. Logs lidos
+pelo coordenador: **verified=0** nos 19 repositórios afetados; os achados
+são `unverified` de URI/Postgres/MongoDB/Wit sobre placeholders de
+desenvolvimento/teste — nenhum segredo verificado ativo. Nesta passada,
+todo literal de URI com userinfo foi removido do HEAD (montado em pedaços
+por concatenação ou exigido do ambiente), sem enfraquecer o detector, sem
+`--exclude-detectors` e sem `continue-on-error`. O `unknown` residual é do
+**histórico** público: reescrever histórico é decisão nomeada do Manoel e
+não foi feita; por isso A42 **não** é declarado conforme no schedule até
+essa decisão e um run agendado verde.

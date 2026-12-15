@@ -54,7 +54,7 @@ Pré-requisito: **Node ≥ 24.24.0** (o patch de segurança vigente — ver `scr
 ```bash
 git clone https://github.com/ManoelVictorD/fotos-agrupa.git
 cd fotos-agrupa
-npm install
+npm ci
 npm run build        # compila o Electron (main + preload) e o renderer (Vite)
 npm start            # abre o app desktop
 ```
