@@ -67,9 +67,22 @@ export default function App() {
           setView('people');
         }
         setVault(await src.vaultInfo());
-        await loadFaceModels(src.modelsBaseUrl);
-        if (!alive) return;
-        setModelsReady(true);
+        // A interface abre já: os modelos faciais carregam em segundo
+        // plano com estado visível. Antes, a tela ficava presa em
+        // "Carregando o Fotos Agrupa…" até os modelos terminarem, sem
+        // progresso nem saída (auditoria de design 16/12/2026).
+        if (alive) setLoading(false);
+        try {
+          await loadFaceModels(src.modelsBaseUrl);
+          if (alive) setModelsReady(true);
+        } catch (e) {
+          if (alive) {
+            setError(
+              'Não foi possível carregar os modelos faciais locais. ' +
+                (e instanceof Error ? e.message : 'Recarregue a página para tentar de novo.'),
+            );
+          }
+        }
       } catch (e) {
         if (!alive) return;
         setError(e instanceof Error ? e.message : 'Falha ao iniciar o app.');
@@ -307,7 +320,8 @@ export default function App() {
       <div className="app">
         <div className="scan-box" role="status">
           <h2>Carregando o Fotos Agrupa…</h2>
-          <p className="scan-meta">Preparando os modelos faciais locais.</p>
+          <div className="progress progress-indeterminate" aria-hidden="true"><div /></div>
+          <p className="scan-meta">Abrindo a sua biblioteca local. Os modelos faciais carregam em segundo plano, sem travar a tela.</p>
         </div>
       </div>
     );

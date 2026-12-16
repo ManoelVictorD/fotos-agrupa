@@ -823,3 +823,33 @@ footer.app-foot {
   gap: 16px;
   flex-wrap: wrap;
 }
+
+/* Progresso indeterminado do carregamento inicial (estado visível). */
+.progress-indeterminate > div {
+  width: 40%;
+  animation: progress-slide 1.2s ease-in-out infinite alternate;
+}
+@keyframes progress-slide {
+  from { margin-left: 0; }
+  to { margin-left: 60%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-indeterminate > div { animation: none; width: 100%; }
+}
+
+/* Mobile: sem isto o selo de privacidade cortava à direita, o hero
+   ocupava a tela inteira e o rodapé espremia o conteúdo (16/12/2026). */
+@media (max-width: 720px) {
+  .topbar { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+  .privacy-badge { margin-left: 0; white-space: normal; font-size: 11.5px; }
+  .brand-tag { display: none; }
+  .content { padding: 16px 14px 32px; }
+  .hero { margin: 8px auto; }
+  .hero h1 { font-size: 30px; }
+  .hero .lede { font-size: 15.5px; }
+  .steps { grid-template-columns: 1fr; }
+  .main { flex-direction: column; overflow-y: auto; }
+  .sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--line); overflow: visible; }
+  .content { overflow: visible; }
+  footer.app-foot { padding: 10px 14px; font-size: 11.5px; gap: 6px; }
+}
