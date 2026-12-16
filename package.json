@@ -46,6 +46,8 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.2",
+    "@vitest/coverage-v8": "4.1.12",
+    "axe-core": "4.14.1",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "eslint": "9.39.1",
@@ -55,6 +57,7 @@
     "globals": "16.5.0",
     "jsdom": "27.4.0",
     "playwright-core": "1.65.2",
+    "pngjs": "7.0.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.48.1",
     "vite": "6.4.6",
@@ -84,7 +87,10 @@
     "preview": "vite preview",
     "start": "electron .",
     "test": "vitest run",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "node scripts/mutation-check.mjs",
+    "test:ui-elevacao": "node scripts/elevacao-ui.mjs"
   },
   "version": "1.0.0",
   "homepage": "https://github.com/ManoelVictorD/fotos-agrupa",
