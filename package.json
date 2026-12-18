@@ -90,7 +90,9 @@
     "typecheck": "tsc -b --noEmit",
     "test:coverage": "vitest run --coverage",
     "test:mutation": "node scripts/mutation-check.mjs",
-    "test:ui-elevacao": "node scripts/elevacao-ui.mjs"
+    "test:ui-elevacao": "node scripts/elevacao-ui.mjs",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "version": "1.0.0",
   "homepage": "https://github.com/ManoelVictorD/fotos-agrupa",

@@ -1,0 +1,3 @@
+# RIPD — fotos-agrupa (ESP-13)
+
+Agrupamento facial gera template biométrico (dado sensível, LGPD art. 11), mesmo 100% local. Finalidade: organizar as fotos do próprio usuário no aparelho. Necessidade/minimização: embeddings cifrados localmente (safeStorage), sem envio a terceiro, sem telemetria; apagar templates e grupos na própria interface encerra o tratamento. Riscos: acesso físico ao aparelho desbloqueado (cifra em repouso mitiga), erro de agrupamento (revisão humana, nunca decisão automática sobre pessoa), viés do modelo (model card). Base legal: consentimento do usuário ao importar as próprias fotos, revogável apagando os dados.
