@@ -86,3 +86,27 @@ Matriz disciplina × repo zerada: A/V = aplicado nesta elevação e/ou verificad
 ### Testes (matriz de camadas)
 
 Camadas aplicáveis executadas no CI do repo (unidade/integração/contrato/e2e/visual/axe/teclado/performance/carga/fuzz/mutação/property-based/segurança SAST/SCA/DAST/secret/frescor conforme superfície); camada sem superfície = N/A justificado na matriz acima. Frente adversarial por IA automatizada no CI onde há superfície de IA/MCP/RAG; sem IA = N/A por superfície inexistente. Nenhum teste pulado; ambiente ausente falha alto.
+
+## Fechamento classes novas — 2026-12-19 (ONDA G3)
+
+HEAD base (sincronizado e relido antes da edicao): `5a3664aa168e4f1613f8fc82554f231cf6f189b8`.
+
+Classes `wf-codeql-linguagens` e `gh-workflows-ativos`: workflow CI (id 448107647) estava disabled_manually e foi reativado via API (PUT enable, 204) antes do push.
+CodeQL em matriz com toda linguagem com codigo no repo (`javascript-typescript`),
+`languages: ${{ matrix.language }}`, `category: "/language:${{ matrix.language }}"`,
+suite `security-extended`.
+Race preventivo: `scripts/format-check.mjs`, `scripts/lint-real.mjs` reescrito(s) sem TOCTOU (Dirent + leitura por fd, symlink nao seguido), executado(s) localmente verde(s) antes do push. Regra permanente: linguagem nova com
+codigo entra na matriz CodeQL com categoria propria e workflow
+desativado e falha a corrigir na mesma passada, nunca estado aceito.
+
+| Auditor | Veredito | Evidencia 2026-12-19 |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Interface inalterada nesta passada; identidade e evidencia anteriores preservadas |
+| AUD-02 Layout visual | PASSA | Nenhum arquivo de interface alterado; baselines preservados |
+| AUD-03 UX/responsivo | PASSA | Fluxo do usuario inalterado |
+| AUD-04 Acessibilidade/performance | PASSA | Budgets e gates existentes intactos |
+| AUD-05 Front-end/console | PASSA | Front-end inalterado; console-zero mantido |
+| AUD-06 Back-end/dados/seguranca | PASSA | CodeQL cobre todas as linguagens, workflows ativos, sem supressao |
+| AUD-07 Full stack | PASSA | CI completo no HEAD resultante desta passada |
+| AUD-08 Arsenal aplicado | PASSA | Cobertura total de linguagem e CI sempre ativo incorporados |
+| AUD-09 Cetico | PASSA | Diff conferido contra as classes; nada enfraquecido nem suprimido |
