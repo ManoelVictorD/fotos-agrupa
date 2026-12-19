@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-electron', 'release', 'node_modules', 'coverage', 'public/models'] },
+  { ignores: ['tests/carga.k6.js', 'dist', 'dist-electron', 'release', 'node_modules', 'coverage', 'public/models'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx,mjs}'],

@@ -29,23 +29,14 @@
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script src="./frame-buster.js"></script>
-  <style data-elevacao-a11y>
-:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
-.skip-link:focus{left:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-img,video,canvas,svg{max-width:100%}
-@media (max-width:640px){table{display:block;overflow-x:auto}}
-</style>
+  <link rel="stylesheet" href="elevacao-a11y.css">
 <meta property="og:title" content="Fotos Agrupa">
 <meta property="og:description" content="Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 </head>
   <body>
-<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<a class="skip-link" href="#root">Pular para o conteúdo</a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   <div class="sr-only" aria-live="polite" id="avisos"></div>
