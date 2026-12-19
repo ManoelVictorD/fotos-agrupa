@@ -36,3 +36,27 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (álbum de fotos local em papel quente) na folha de contato 04; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 4 elementos interativos, foco de teclado em BUTTON:Escolher a pasta das fotos, overflow 0px, erros de console 0; tablet: HTTP 200, 4 elementos interativos, foco de teclado em BUTTON:Escolher a pasta das fotos, overflow 0px, erros de console 0; mobile: HTTP 200, 4 elementos interativos, foco de teclado em BUTTON:Escolher a pasta das fotos, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Auditoria especializada de 2026-12-19 (correção na mesma passada)
+
+Auditor: AUD-04 (acessibilidade). HEAD base auditado: 350fba55318493e7e70b1c19d2d6058445b54da1.
+
+Erro: axe serious color-contrast x6 nos três viewports (selo do hero
+3,98:1, botão primário 4,39:1, botão sálvia 3,63:1 e rodapé 3,08:1) e
+heading-order moderate nos passos da tela inicial.
+
+Correção: variáveis escurecidas mantendo a identidade de álbum de
+família. Terracota de #c05b2e para #b05227 (4,66:1 sobre o papel e
+5,14:1 com texto branco), sálvia de #7c8b6f para #5f7052 (5,35:1 com
+texto branco) e tinta fraca de #9a887a para #7d6a5c (4,66:1 sobre o
+papel). Passos da tela inicial viraram h2 logo após o h1. Teste de
+regressão nomeado pelo erro em
+src/lib/__tests__/auditoria-2026-12-19-color-contrast.test.ts, que
+calcula o contraste AA das variáveis reais.
+
+Evidência: captura ao vivo antes com as 6 violações e screenshot olhado
+sem sobreposição, corte ou informação fora de card. Suíte local: 88
+testes passaram; 3 suítes não carregaram no ambiente local emprestado
+por falta do pacote fake-indexeddb, sem relação com esta correção. A
+CI do repositório instala as dependências próprias. Re-captura da
+página viva após o deploy registrada no relatório da frente.

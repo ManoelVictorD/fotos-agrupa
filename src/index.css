@@ -13,12 +13,12 @@
   --card: #fffdf7;
   --ink: #33261f;
   --ink-soft: #6b5a4e;
-  --ink-faint: #9a887a;
-  --terra: #c05b2e;
+  --ink-faint: #7d6a5c;
+  --terra: #b05227;
   --terra-dark: #9a4522;
   --terra-soft: #f3ddd0;
   --rose: #d8a7a0;
-  --sage: #7c8b6f;
+  --sage: #5f7052;
   --sage-soft: #e4e8dc;
   --gold: #d9a441;
   --plum: #2e211b;
@@ -420,7 +420,7 @@ a {
   color: var(--terra);
 }
 
-.step h3 {
+.step h2 {
   font-size: 17px;
   margin: 6px 0 4px;
 }

@@ -32,22 +32,22 @@ export function EmptyState({
       <div className="steps">
         <div className="step">
           <span className="num">1</span>
-          <h3>Escolha a pasta</h3>
+          <h2>Escolha a pasta</h2>
           <p>Uma pasta com fotos do computador — ou a demonstração, com 4 pessoas fictícias em 12 fotos.</p>
         </div>
         <div className="step">
           <span className="num">2</span>
-          <h3>O app encontra os rostos</h3>
+          <h2>O app encontra os rostos</h2>
           <p>Detecção e reconhecimento rodam localmente, foto por foto, com a barra de progresso na tela.</p>
         </div>
         <div className="step">
           <span className="num">3</span>
-          <h3>Nomeie e arrume</h3>
+          <h2>Nomeie e arrume</h2>
           <p>Dê nome a cada pessoa, junte grupos duplicados, corrija erros e exporte as fotos por pessoa em ZIP.</p>
         </div>
       </div>
       <div className="privacy-list">
-        <h3>O que acontece com as suas fotos</h3>
+        <h2>O que acontece com as suas fotos</h2>
         <ul>
           <li>
             <strong>Nada é enviado:</strong> nenhuma foto, rosto ou nome sai do computador — não há servidor, conta nem
