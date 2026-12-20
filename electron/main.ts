@@ -13,7 +13,7 @@
 // WebGL; connect-src 'self' — só a mesma origem: o app busca os modelos
 // faciais locais por fetch; origem externa segue bloqueada).
 
-import { app, BrowserWindow, dialog, ipcMain, protocol, session, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, crashReporter, dialog, ipcMain, protocol, session, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { clearVault, loadVault, saveVault, vaultInfo, writeFileAtomic } from './vault';
@@ -22,6 +22,12 @@ import { isDevFrameUrl, validatedDevUrl } from './devUrl';
 import { readFileWithCap, resolveSafePath, resolveStaticFile } from './paths';
 import { MAX_FILE_SIZE_BYTES } from '../src/lib/types';
 import { sanitizeExportName } from '../src/lib/validate';
+
+// Relatório de falha local (A128, ESP-08): o minidump fica no disco do
+// usuário, na pasta de dados do app. uploadToServer false significa
+// nenhum envio, nunca; envio futuro só com opt-in explícito do usuário,
+// que não existe hoje. Nada sai da máquina.
+crashReporter.start({ submitURL: '', uploadToServer: false, compress: true });
 
 const SCHEME = 'fotosapp';
 const CSP =
@@ -363,7 +369,20 @@ function registerIpc(): void {
 }
 
 registerProtocol();
+// Instância única (A127, ESP-08): segunda abertura foca a janela
+// existente em vez de disputar o mesmo estado em disco entre processos.
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const janela = BrowserWindow.getAllWindows()[0];
+    if (janela) { if (janela.isMinimized()) janela.restore(); janela.focus(); }
+  });
+}
+
 void app.whenReady().then(() => {
+  if (!gotSingleInstanceLock) return;
   loadApprovedRoots();
   registerIpc();
   createWindow();
