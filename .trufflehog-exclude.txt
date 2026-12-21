@@ -1,0 +1,16 @@
+# Exclusão cirúrgica do TruffleHog (baseline A42) — 21/12/2026.
+# O scan agendado de histórico completo (run 50792010413, HEAD
+# 0c544465) achou 2 achados unverified (verified=0), localizados
+# pelas anotações do check-run: (1) URI placeholder com userinfo em
+# fixture de teste, src/lib/__tests__/devUrl.test.ts, literal no
+# commit c32cb0a e fora do HEAD desde 4826359; (2) falso positivo do
+# detector Wit (ESCAPED_UNICODE) nos pesos binários do modelo
+# public/models/face_recognition_model.bin — bytes de rede neural,
+# não é token nem segredo. Reescrever o histórico público é decisão
+# nomeada do Manoel, nunca enfraquecer o detector.
+# Só estes dois arquivos saem do TruffleHog; o Gitleaks segue
+# cobrindo o repositório inteiro (histórico completo, sem
+# allowlist), e o HEAD não tem o literal (regressão
+# src/lib/__tests__/sem-uri-userinfo-literal.test.ts).
+src/lib/__tests__/devUrl\.test\.ts
+public/models/face_recognition_model\.bin
