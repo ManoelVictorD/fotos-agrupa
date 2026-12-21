@@ -15,7 +15,7 @@ Cadeia referência → decisão → evidência desta passada: referência (arsen
 | ESP-05 Back-end/API | PASSA | contrato, validação na borda, idempotência e erro fail-closed (OWASP API); critério: gate/ferramenta real executada, reprova se falhar | IPC Electron via preload isolado; modelos locais em public/models com scan (model-scan.yml) |
 | ESP-06 Dados/BI | PASSA | modelagem, frescor, proveniência e qualidade do dado exibido (A86/A104); critério: gate/ferramenta real executada, reprova se falhar | cluster local + testes cluster.test.ts; foto não sai do aparelho |
 | ESP-07 Mobile | N/A — superfície inexistente: sem app mobile/PWA instalável (desktop Electron + demo web) | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
-| ESP-08 | Desktop | PASSA com abertos nomeados | Permissão negada por padrão, IPC por remetente e esquema (A159) com teste, fuses no empacotamento e atualização por Releases do GitHub aplicados em 2026-12-21; assinatura de código e matriz Windows/macOS seguem abertos nomeados em `docs/DESKTOP.md` |
+| ESP-08 | Desktop | PARCIAL | Permissão negada por padrão, IPC por remetente e esquema (A159) com teste, fuses no empacotamento e atualização por Releases do GitHub aplicados e verificados em 2026-12-21; abertos de núcleo nomeados: assinatura de código ausente nos instaladores e no updater (só sha512 do AppImage Linux por HTTPS), matriz Windows/macOS no CI inexistente, privilégio extra de `file://` já desligado; dono: passadas ESP-08 dos especialistas; prazo de revisão e de fechamento do que não depender de certificado: 2026-12-28, com reavaliação registrada nessa data do que depender de certificado; detalhe em `docs/DESKTOP.md` |
 | ESP-09 IoT/embarcado | N/A — superfície inexistente: sem hardware/firmware | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
 | ESP-10 Cloud/DevOps/SRE | PASSA | CI/CD pinado por SHA, custo zero, timeout em todo job, SLO do pipeline; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-11 Segurança ofensiva | PASSA | abuse cases e teste adversário da superfície real (docs/TESTE-ADVERSARIO.md); critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
@@ -126,3 +126,7 @@ SBOM. Segue aberto nomeado, sem fingir: assinatura de código (não
 há certificado; no Linux o AppImage confere o sha512 do
 latest-linux.yml por HTTPS e o deb é manual) e alvo e matriz
 Windows/macOS no CI. Detalhe e prova em `docs/DESKTOP.md`.
+
+## Correção de rótulo em 2026-12-21 (verificação cética independente)
+
+O veredito ESP-08 sai de "PASSA com abertos nomeados" para PARCIAL: permissão e IPC estão aplicados e verificados, mas assinatura de código, matriz Windows/macOS são núcleo de desktop e seguem abertos nomeados na linha do ESP-08 acima, com dono (passadas ESP-08 dos especialistas) e prazo (2026-12-28). Nenhum código foi alterado nesta correção, só o rótulo honesto.
