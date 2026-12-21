@@ -13,7 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const CFG = {"repo": "fotos-agrupa", "rootRel": "..", "html": "index.html", "cssFiles": ["elevacao-a11y.css", "src/index.css"], "dataFiles": [], "storageKeys": [], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "src/esp14-snapshot.json", "budgetGzip": 0};
+const CFG = {"repo": "fotos-agrupa", "rootRel": "..", "html": "index.html", "cssFiles": ["elevacao-a11y.css", "src/index.css", "src/css/base-e-shell.css", "src/css/controles-e-navegacao.css", "src/css/inicio-e-pessoas.css", "src/css/fotos-e-pessoa.css", "src/css/progresso-e-privacidade.css"], "dataFiles": [], "storageKeys": [], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "src/esp14-snapshot.json", "budgetGzip": 0};
 const ROOT = process.env.ESP14_ROOT
   ? resolve(process.env.ESP14_ROOT)
   : resolve(dirname(fileURLToPath(import.meta.url)), CFG.rootRel);

@@ -65,7 +65,7 @@ não conta, F70); ratchet no valor medido ou acima (A81).
 | Regressão visual ausente (A85) | screenshot 1280×800 vs baseline versionada `tests/visual-regression/baseline.png`, diff máx. 2% | baseline gerada e conferida na elevação; update só com revisão visual registrada |
 | Performance/budget ausente (A86) | budget de bytes transferidos + load ≤20 s no mesmo job | medido 8695610 bytes → budget 11107000 bytes; estouro reprova |
 | innerHTML (A88) | guard test varre `src` (ou dashboard): zero `innerHTML`/`outerHTML`/`document.write`/`dangerouslySetInnerHTML` | confirmado zero ocorrência na elevação; ocorrência nova reprova |
-| Monolito de UI (A89) | mesmo guard: nenhum arquivo de UI >800 linhas | confirmado na elevação; estouro reprova |
+| Monolito de UI (A89) | mesmo guard: nenhum arquivo de UI >800 linhas, .css incluido desde 2026-12-21 (ESP-17) + src/css-monolito.test.ts (teto e ordem da cascata) | src/index.css de 855 linhas fatiado em 5 fatias (maior 198); estouro reprova |
 | Snapshot local (A90) | snapshot local sincronizado com `.git/HEAD` conferido contra o HEAD remoto na elevação | processo registrado no relatório da onda |
 | Frescor de dados (A87) | ver nota abaixo | — |
 

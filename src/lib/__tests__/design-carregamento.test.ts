@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 const app = readFileSync('src/App.tsx', 'utf8');
-const css = readFileSync('src/index.css', 'utf8');
+import { lerCssCascata } from './ler-css';
+const css = lerCssCascata();
 
 describe('design: carregamento e mobile', () => {
   it('modelos carregam em segundo plano, sem travar a tela', () => {

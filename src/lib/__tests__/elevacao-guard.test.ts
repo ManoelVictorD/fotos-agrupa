@@ -1,6 +1,8 @@
 // Elevação onda 9 (16/12/2026): guarda anti-innerHTML dinâmico,
 // anti-monolito de UI (>800 linhas) e frescor de dados quando aplicável.
 // Pausa de design 10:26: nenhum arquivo de interface alterado nesta onda.
+// ESP-17 (2026-12-21): .css entrou na varredura (antes o monolito de
+// 855 linhas passava fora da guarda) e foi fatiado em src/css/.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +14,7 @@ function arquivos(dir: string): string[] {
   for (const nome of readdirSync(dir)) {
     const caminho = join(dir, nome);
     if (statSync(caminho).isDirectory()) out.push(...arquivos(caminho));
-    else if (/\.(js|mjs|ts|tsx|jsx|html)$/.test(nome) && !/\.test\./.test(nome)) out.push(caminho);
+    else if (/\.(js|mjs|ts|tsx|jsx|html|css)$/.test(nome) && !/\.test\./.test(nome)) out.push(caminho);
   }
   return out;
 }

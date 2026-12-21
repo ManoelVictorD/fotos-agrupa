@@ -6,7 +6,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync("src/index.css", "utf8");
+import { lerCssCascata } from "./ler-css";
+const css = lerCssCascata();
 const empty = readFileSync("src/components/EmptyState.tsx", "utf8");
 
 function variavel(nome: string): string {
