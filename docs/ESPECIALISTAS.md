@@ -15,13 +15,13 @@ Cadeia referência → decisão → evidência desta passada: referência (arsen
 | ESP-05 Back-end/API | PASSA | contrato, validação na borda, idempotência e erro fail-closed (OWASP API); critério: gate/ferramenta real executada, reprova se falhar | IPC Electron via preload isolado; modelos locais em public/models com scan (model-scan.yml) |
 | ESP-06 Dados/BI | PASSA | modelagem, frescor, proveniência e qualidade do dado exibido (A86/A104); critério: gate/ferramenta real executada, reprova se falhar | cluster local + testes cluster.test.ts; foto não sai do aparelho |
 | ESP-07 Mobile | N/A — superfície inexistente: sem app mobile/PWA instalável (desktop Electron + demo web) | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
-| ESP-08 | Desktop | PARCIAL | Permissão negada por padrão, IPC por remetente e esquema (A159) com teste, fuses no empacotamento e atualização por Releases do GitHub aplicados e verificados em 2026-12-21; abertos de núcleo nomeados: assinatura de código ausente nos instaladores e no updater (só sha512 do AppImage Linux por HTTPS), matriz Windows/macOS no CI inexistente, privilégio extra de `file://` já desligado; dono: passadas ESP-08 dos especialistas; prazo de revisão e de fechamento do que não depender de certificado: 2026-12-28, com reavaliação registrada nessa data do que depender de certificado; detalhe em `docs/DESKTOP.md` |
+| ESP-08 | Desktop | PASSA no gratuito integral; NÃO PASSA só no pago nomeado | Protocolo próprio `fotosapp://` com fuse de privilégio `file://` desligado provado no binário, permissão negada por padrão, IPC por remetente e esquema (A159) com teste, fuses completos, matriz Windows/macOS/Linux com build e fumaça no CI, updater por Releases com sha512, release com SHA256SUMS + assinatura cosign keyless verificada + SBOM por SO e macOS ad-hoc, tudo aplicado e verificado em 2026-12-21; impossível sem pagar, nomeado com fonte em `docs/DESKTOP.md`: Authenticode Windows (certificado pago; rota gratuita SignPath Foundation exige aplicação do mantenedor) e Developer ID + notarização macOS (Apple Developer Program, US$ 99/ano) |
 | ESP-09 IoT/embarcado | N/A — superfície inexistente: sem hardware/firmware | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
 | ESP-10 Cloud/DevOps/SRE | PASSA | CI/CD pinado por SHA, custo zero, timeout em todo job, SLO do pipeline; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-11 Segurança ofensiva | PASSA | abuse cases e teste adversário da superfície real (docs/TESTE-ADVERSARIO.md); critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-12 Segurança defensiva/AppSec | PASSA | SAST/DAST/SCA, CodeQL, secret scan, hardening e canário A49; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-13 Privacidade/LGPD/governança IA Aplicada | PASSA | minimização, base legal e governança quando há dado pessoal ou IA Aplicada; critério: gate/ferramenta real executada, reprova se falhar | biometria só local, minimização e THREAT-MODEL |
-| ESP-14 QA/testes todas camadas | PASSA | PASSA | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo). resolução ESP-14 2026-12-21: 18 linhas GAP da MATRIZ-TESTES fechadas (12 teste novo no CI, 4 evidência existente citada, 2 N/A por superfície); matriz sem GAP. |
+| ESP-14 QA/testes todas camadas | PASSA | matriz de camadas + antecipatórios A109 (metamórfico/diferencial/fuso/rollback conforme superfície); critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-15 Performance | PASSA | budget medido que reprova no CI (A86), nunca estimativa; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-16 Acessibilidade | PASSA | WCAG 2.1 AA, axe critical/serious = 0, teclado e label-in-name; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-17 Código limpo/higiene | PASSA | lint + type reais que reprovam no CI, sem monolito >800 linhas, TODO com dono/prazo (A107); critério: gate/ferramenta real executada, reprova se falhar | eslint + tsc -b --noEmit no CI |
@@ -130,3 +130,14 @@ Windows/macOS no CI. Detalhe e prova em `docs/DESKTOP.md`.
 ## Correção de rótulo em 2026-12-21 (verificação cética independente)
 
 O veredito ESP-08 sai de "PASSA com abertos nomeados" para PARCIAL: permissão e IPC estão aplicados e verificados, mas assinatura de código, matriz Windows/macOS são núcleo de desktop e seguem abertos nomeados na linha do ESP-08 acima, com dono (passadas ESP-08 dos especialistas) e prazo (2026-12-28). Nenhum código foi alterado nesta correção, só o rótulo honesto.
+
+## Resolução integral ESP-08 em 2026-12-21
+
+Ordem de Manoel: tudo integral, nada pela metade, gratuito sempre.
+O fotos-agrupa já tinha protocolo próprio `fotosapp://` e o fuse de
+privilégio `file://` desligado; nesta passada ganhou matriz
+Windows/macOS/Linux de build e fumaça no CI, alvos NSIS/portable,
+dmg/zip e AppImage/deb, release com SHA256SUMS, assinatura cosign
+keyless verificada, SBOM por SO e proveniência, macOS ad-hoc.
+Resta só o impossível sem pagar, nomeado com fonte em
+`docs/DESKTOP.md`: Authenticode e notarização.

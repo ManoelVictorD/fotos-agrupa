@@ -9,13 +9,13 @@
       "output": "release"
     },
     "electronFuses": {
+      "runAsNode": false,
       "enableCookieEncryption": true,
-      "enableEmbeddedAsarIntegrityValidation": true,
-      "enableNodeCliInspectArguments": false,
       "enableNodeOptionsEnvironmentVariable": false,
-      "grantFileProtocolExtraPrivileges": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true,
-      "runAsNode": false
+      "grantFileProtocolExtraPrivileges": false
     },
     "extraResources": [
       {
@@ -40,9 +40,46 @@
     },
     "productName": "Fotos Agrupa",
     "publish": {
-      "owner": "ManoelVictorD",
       "provider": "github",
+      "owner": "ManoelVictorD",
       "repo": "fotos-agrupa"
+    },
+    "deb": {
+      "artifactName": "${name}-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "${name}-${version}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${name}-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "${name}-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": true,
+      "notarize": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "artifactName": "${name}-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "${name}-${version}-${arch}.${ext}"
     }
   },
   "dependencies": {
@@ -112,7 +149,9 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "node scripts/mutation-check.mjs",
     "test:ui-elevacao": "node scripts/elevacao-ui.mjs",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "dist:win": "npm run build && electron-builder --win nsis portable --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg zip --publish never"
   },
   "version": "1.0.0"
 }
