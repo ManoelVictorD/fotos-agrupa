@@ -12,7 +12,9 @@
 
 Você tem milhares de fotos sem ordem — e a única forma de organizar por rosto que existe é subir a vida da sua família para a nuvem de uma empresa. Google Photos e Apple Photos fazem isso: as fotos saem do seu computador, vivem em servidores de terceiros e o agrupamento por rosto acontece lá fora. Quem não quer pagar assinatura nem expor a vida privada fica com pastas manuais — e nunca mais acha a foto de ninguém.
 
-O **Fotos Agrupa** resolve isso de outro jeito: ele escaneia uma pasta do seu computador, encontra os rostos em cada foto com modelos rodando **na sua máquina** e agrupa tudo por pessoa — **100% offline, sem conta, sem servidor e sem enviar um único byte para lugar nenhum**.
+O **Fotos Agrupa** resolve isso de outro jeito: ele escaneia uma pasta do seu computador, encontra os rostos em cada foto com modelos rodando **na sua máquina** e agrupa tudo por pessoa — **sem conta, sem servidor e sem enviar foto alguma para lugar nenhum**
+(o app empacotado só consulta as Releases do GitHub para verificar
+atualização, sem dado da biblioteca).
 
 ## O que a v1 faz
 

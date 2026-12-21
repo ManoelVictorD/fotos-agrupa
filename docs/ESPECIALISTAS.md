@@ -15,7 +15,7 @@ Cadeia referência → decisão → evidência desta passada: referência (arsen
 | ESP-05 Back-end/API | PASSA | contrato, validação na borda, idempotência e erro fail-closed (OWASP API); critério: gate/ferramenta real executada, reprova se falhar | IPC Electron via preload isolado; modelos locais em public/models com scan (model-scan.yml) |
 | ESP-06 Dados/BI | PASSA | modelagem, frescor, proveniência e qualidade do dado exibido (A86/A104); critério: gate/ferramenta real executada, reprova se falhar | cluster local + testes cluster.test.ts; foto não sai do aparelho |
 | ESP-07 Mobile | N/A — superfície inexistente: sem app mobile/PWA instalável (desktop Electron + demo web) | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
-| ESP-08 Desktop | PASSA | empacotamento, atualização e isolamento do processo (Electron quando houver); critério: gate/ferramenta real executada, reprova se falhar | electron-builder AppImage/deb |
+| ESP-08 | Desktop | PASSA com abertos nomeados | Permissão negada por padrão, IPC por remetente e esquema (A159) com teste, fuses no empacotamento e atualização por Releases do GitHub aplicados em 2026-12-21; assinatura de código e matriz Windows/macOS seguem abertos nomeados em `docs/DESKTOP.md` |
 | ESP-09 IoT/embarcado | N/A — superfície inexistente: sem hardware/firmware | método da disciplina registrado; sem superfície, nenhum veredito inventado | — |
 | ESP-10 Cloud/DevOps/SRE | PASSA | CI/CD pinado por SHA, custo zero, timeout em todo job, SLO do pipeline; critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
 | ESP-11 Segurança ofensiva | PASSA | abuse cases e teste adversário da superfície real (docs/TESTE-ADVERSARIO.md); critério: gate/ferramenta real executada, reprova se falhar | docs/AUDITORIA-ESPECIALIZADA.md + docs/MATRIZ-TESTES.md + CI do HEAD (workflows pinados, suíte e gates do repo) |
@@ -110,3 +110,19 @@ desativado e falha a corrigir na mesma passada, nunca estado aceito.
 | AUD-07 Full stack | PASSA | CI completo no HEAD resultante desta passada |
 | AUD-08 Arsenal aplicado | PASSA | Cobertura total de linguagem e CI sempre ativo incorporados |
 | AUD-09 Cetico | PASSA | Diff conferido contra as classes; nada enfraquecido nem suprimido |
+
+## Passada ESP-08 em 2026-12-21 (frente D, especialistas ESP-08 a ESP-14)
+
+Aplicado no commit desta passada, que é o novo HEAD ao publicar:
+permissão de plataforma negada por padrão com nenhuma permissão
+necessária nomeada; validação do remetente de todo canal IPC
+(quadro principal, URL própria exata, janela principal, argumento
+por esquema) com teste automatizado chamando o canal de origem
+estranha, de quadro embutido e com argumento fora do esquema;
+fuses do Electron no empacotamento pelo electron-builder;
+atualização pelo electron-updater nas Releases do GitHub, com o
+workflow de release publicando AppImage, deb, latest-linux.yml e
+SBOM. Segue aberto nomeado, sem fingir: assinatura de código (não
+há certificado; no Linux o AppImage confere o sha512 do
+latest-linux.yml por HTTPS e o deb é manual) e alvo e matriz
+Windows/macOS no CI. Detalhe e prova em `docs/DESKTOP.md`.

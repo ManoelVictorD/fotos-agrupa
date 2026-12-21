@@ -99,7 +99,7 @@ jobs:
       - name: Teste de fumaça — abrir o AppImage extraído
         run: |
           rm -rf /tmp/fa-smoke && mkdir -p /tmp/fa-smoke
-          cp "release/Fotos Agrupa-1.0.0.AppImage" /tmp/fa-smoke/fa.AppImage
+          cp "release/fotos-agrupa-1.0.0-x86_64.AppImage" /tmp/fa-smoke/fa.AppImage
           cd /tmp/fa-smoke && ./fa.AppImage --appimage-extract > /dev/null
           timeout 30 xvfb-run -a ./squashfs-root/AppRun --no-sandbox > /tmp/appimage-smoke.log 2>&1 || test $? -eq 124
           if grep -q "A JavaScript error occurred" /tmp/appimage-smoke.log; then echo "ERRO no processo main do app empacotado:"; cat /tmp/appimage-smoke.log; exit 1; fi

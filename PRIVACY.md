@@ -13,3 +13,8 @@
   usuário configurar explicitamente.
 - **Direitos:** apagar os dados locais do navegador encerra o
   tratamento local; dúvidas pelo canal do SECURITY.md.
+- **Atualização do app desktop:** o aplicativo empacotado consulta as
+  Releases do GitHub para verificar versão nova (electron-updater).
+  A requisição leva o endereço IP e a versão do app ao GitHub, sem
+  nenhum dado do estado local, que nunca sai da máquina. A demo web
+  não faz essa consulta.

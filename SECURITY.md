@@ -18,8 +18,10 @@ se possível, o impacto.
 
 ## Escopo
 
-Este projeto é um app desktop 100% local: não há servidor, conta, nem dado
-pessoal trafegando. O escopo de segurança cobre o código do app (main,
+Este projeto é um app desktop local: não há servidor, conta, nem dado
+pessoal trafegando. A única rede do app empacotado é a checagem de
+atualização nas Releases do GitHub (electron-updater), sem dado da
+biblioteca. O escopo de segurança cobre o código do app (main,
 preload e renderer), suas dependências, os modelos faciais locais e o
 pipeline de CI (incluindo o deploy da demonstração no GitHub Pages). O
 modelo de ameaça completo está em [`THREAT-MODEL.md`](THREAT-MODEL.md).

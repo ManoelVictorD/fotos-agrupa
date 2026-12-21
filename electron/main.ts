@@ -13,12 +13,17 @@
 // WebGL; connect-src 'self' — só a mesma origem: o app busca os modelos
 // faciais locais por fetch; origem externa segue bloqueada).
 
-import { app, BrowserWindow, crashReporter, dialog, ipcMain, protocol, session, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, crashReporter, dialog, ipcMain, protocol, session } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { clearVault, loadVault, saveVault, vaultInfo, writeFileAtomic } from './vault';
 import { scanFolder } from './scanner';
-import { isDevFrameUrl, validatedDevUrl } from './devUrl';
+import { validatedDevUrl } from './devUrl';
+import {
+  canalProtegido, esquemaDeDoisTextosNaoVazios, esquemaDeTextoNaoVazio,
+  esquemaSemArgumentos, permissaoConcedida, urlSemFragmento,
+} from '../src/lib/ipcSeguranca';
 import { readFileWithCap, resolveSafePath, resolveStaticFile } from './paths';
 import { MAX_FILE_SIZE_BYTES } from '../src/lib/types';
 import { sanitizeExportName } from '../src/lib/validate';
@@ -230,31 +235,75 @@ function createWindow(): void {
   });
 }
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0;
+// ESP-08 (A159): nenhuma permissão de plataforma é estritamente
+// necessária ao produto. Sem câmera, microfone, geolocalização,
+// notificação, área de transferência nem dispositivo: arquivo entra e
+// sai pelo IPC validado e pelos diálogos nativos. A lista vazia é a
+// decisão nomeada; permissão nova só entra aqui com necessidade provada.
+const PERMISSOES_NECESSARIAS: readonly string[] = [];
+
+function urlPropria(): string {
+  // Em dev não empacotado, a URL própria é a do servidor local
+  // validado; no app empacotado, sempre o protocolo próprio.
+  return validatedDevUrl(process.env.FA_DEV_URL, app.isPackaged)
+    ?? `${SCHEME}://app/index.html`;
 }
 
-/**
- * Só a janela principal, no frame principal, na origem do app pode usar
- * o IPC (auditoria 12/12: scan:folder aceitava qualquer caminho de
- * qualquer sender/frame). Em dev não-empacotado, a origem loopback
- * validada do FA_DEV_URL também é aceita — comparada por ORIGEM exata,
- * nunca por prefixo (auditoria 14/12).
- */
-function assertTrustedSender(event: IpcMainInvokeEvent): void {
-  const senderOk = mainWindow !== null && event.sender === mainWindow.webContents;
-  const frameUrl = event.senderFrame?.url ?? '';
-  const devUrl = validatedDevUrl(process.env.FA_DEV_URL, app.isPackaged);
-  const frameOk =
-    frameUrl.startsWith(`${SCHEME}://app/`) || isDevFrameUrl(frameUrl, devUrl);
-  if (!senderOk || !frameOk) throw new Error('Origem IPC não autorizada.');
+function senderEsperado(): unknown {
+  return mainWindow?.webContents ?? null;
+}
+
+// Permissão negada por padrão (ESP-08): pedido e checagem síncrona só
+// passam para permissão nomeada acima, no quadro principal e na URL
+// própria. Todo o resto, inclusive origem estranha e quadro embutido,
+// recebe não.
+function registrarPermissoesNegadasPorPadrao(): void {
+  session.defaultSession.setPermissionRequestHandler((_webContents, permissao, callback, detalhes) => {
+    callback(
+      permissaoConcedida(permissao, PERMISSOES_NECESSARIAS)
+      && detalhes.isMainFrame
+      && urlSemFragmento(detalhes.requestingUrl) === urlPropria(),
+    );
+  });
+  session.defaultSession.setPermissionCheckHandler((_webContents, permissao, _origem, detalhes) => (
+    permissaoConcedida(permissao, PERMISSOES_NECESSARIAS)
+    && detalhes.isMainFrame
+    && urlSemFragmento(detalhes.requestingUrl ?? '') === urlPropria()
+  ));
+}
+
+// Atualização pelo electron-updater nas Releases do GitHub, só no app
+// empacotado. Limite honesto, sem fingir assinatura: não há certificado
+// de assinatura de código. No Linux, o AppImage baixa o pacote novo e
+// confere o sha512 publicado no latest-linux.yml da Release, servido
+// por HTTPS pelo GitHub; o pacote deb não se atualiza sozinho e segue
+// pela instalação manual da Release. Sem Release publicada ou sem
+// rede, a checagem falha em silêncio para o usuário e o app segue
+// funcionando local, sem dado de foto ou da biblioteca na requisição.
+function verificarAtualizacoes(): void {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('error', () => {
+    // Sem atualização disponível ou sem rede: nada a fazer nesta abertura.
+  });
+  void autoUpdater.checkForUpdatesAndNotify().catch(() => {
+    // Mesmo tratamento do evento de erro acima.
+  });
 }
 
 function registerIpc(): void {
   const userData = app.getPath('userData');
 
-  ipcMain.handle('dialog:open-folder', async (event) => {
-    assertTrustedSender(event);
+  // Todo canal IPC passa pelo canal protegido (A159): remetente no
+  // quadro principal da janela principal, na URL própria, e argumento
+  // validado por esquema antes de qualquer efeito.
+  ipcMain.handle('dialog:open-folder', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => {
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
       title: 'Escolha a pasta com as suas fotos',
@@ -262,11 +311,15 @@ function registerIpc(): void {
     if (result.canceled || result.filePaths.length === 0) return null;
     dialogApprovedFolders.set(result.filePaths[0], Date.now());
     return result.filePaths[0];
-  });
+    },
+  ));
 
-  ipcMain.handle('scan:folder', async (event, folderPath: unknown) => {
-    assertTrustedSender(event);
-    if (!isNonEmptyString(folderPath)) throw new Error('Caminho da pasta inválido.');
+  ipcMain.handle('scan:folder', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaDeTextoNaoVazio(4096),
+      recusa: null, lancarNaRecusa: true,
+    },
+    async (_event, folderPath) => {
     // Só escaneia pasta escolhida no diálogo nativo (uso único): o
     // renderer não aponta o escaneador para caminho arbitrário.
     const approvedAt = dialogApprovedFolders.get(folderPath);
@@ -279,11 +332,15 @@ function registerIpc(): void {
     pruneApprovedRoots(Date.now());
     saveApprovedRoots();
     return result;
-  });
+    },
+  ));
 
-  ipcMain.handle('photo:read', async (event, requestedPath: unknown) => {
-    assertTrustedSender(event);
-    if (!isNonEmptyString(requestedPath)) throw new Error('Caminho da foto inválido.');
+  ipcMain.handle('photo:read', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaDeTextoNaoVazio(4096),
+      recusa: null, lancarNaRecusa: true,
+    },
+    async (_event, requestedPath) => {
     pruneApprovedRoots(Date.now());
     const roots = [...approvedRoots.keys(), demoDir()];
     const safe = resolveSafePath(roots, requestedPath);
@@ -295,42 +352,59 @@ function registerIpc(): void {
     const ext = extname(safe).toLowerCase();
     const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.avif' ? 'image/avif' : ext === '.bmp' ? 'image/bmp' : 'image/jpeg';
     return `data:${mime};base64,${data.toString('base64')}`;
-  });
+    },
+  ));
 
-  ipcMain.handle('vault:save', async (event, plaintextJson: unknown) => {
-    assertTrustedSender(event);
-    if (!isNonEmptyString(plaintextJson)) throw new Error('Conteúdo do cofre inválido.');
-    if (plaintextJson.length > 200 * 1024 * 1024) throw new Error('Biblioteca maior que o limite de 200 MB.');
-    return saveVault(userData, plaintextJson);
-  });
+  ipcMain.handle('vault:save', canalProtegido(
+    {
+      urlPropria, senderEsperado,
+      esquema: esquemaDeTextoNaoVazio(200 * 1024 * 1024),
+      recusa: null, lancarNaRecusa: true,
+    },
+    async (_event, plaintextJson) => saveVault(userData, plaintextJson),
+  ));
 
-  ipcMain.handle('vault:load', async (event) => {
-    assertTrustedSender(event);
-    return loadVault(userData);
-  });
+  ipcMain.handle('vault:load', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => loadVault(userData),
+  ));
 
-  ipcMain.handle('vault:info', async (event) => {
-    assertTrustedSender(event);
-    return vaultInfo(userData);
-  });
+  ipcMain.handle('vault:info', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => vaultInfo(userData),
+  ));
 
-  ipcMain.handle('vault:clear', async (event) => {
-    assertTrustedSender(event);
+  ipcMain.handle('vault:clear', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => {
     clearVault(userData);
     // Limpar a biblioteca também revoga as raízes aprovadas e apaga o
     // approved-roots.json (antes ele sobrevivia ao clear).
     clearApprovedRoots();
     return true;
-  });
+    },
+  ));
 
-  ipcMain.handle('export:save-zip', async (event, fileName: unknown, base64: unknown) => {
-    assertTrustedSender(event);
-    if (!isNonEmptyString(fileName) || !isNonEmptyString(base64)) throw new Error('Argumentos da exportação inválidos.');
-    // Teto do ZIP (256 MB, o mesmo do exportZip) conferido no base64,
-    // antes de decodificar para a memória.
-    if (base64.length > Math.ceil((256 * 1024 * 1024 * 4) / 3) + 4) {
-      throw new Error('O grupo é grande demais para exportar de uma vez (limite de 256 MB).');
-    }
+  // Teto do ZIP (256 MB, o mesmo do exportZip) conferido no esquema
+  // do base64, antes de decodificar para a memória.
+  ipcMain.handle('export:save-zip', canalProtegido(
+    {
+      urlPropria, senderEsperado,
+      esquema: esquemaDeDoisTextosNaoVazios(
+        1024, Math.ceil((256 * 1024 * 1024 * 4) / 3) + 4,
+      ),
+      recusa: null, lancarNaRecusa: true,
+    },
+    async (_event, fileName, base64) => {
     const safeName = sanitizeExportName(fileName.replace(/\.zip$/i, '')) + '.zip';
     const result = await dialog.showSaveDialog({
       defaultPath: safeName,
@@ -341,31 +415,40 @@ function registerIpc(): void {
     mkdirSync(dirname(result.filePath), { recursive: true });
     writeFileSync(result.filePath, Buffer.from(base64, 'base64'));
     return result.filePath;
-  });
+    },
+  ));
 
-  ipcMain.handle('demo:list', async (event) => {
-    assertTrustedSender(event);
+  ipcMain.handle('demo:list', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => {
     const dir = demoDir();
     if (!existsSync(dir)) return [];
     return readdirSync(dir)
       .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
       .sort()
       .map((f) => join(dir, f));
-  });
+    },
+  ));
 
   // Sem userData (auditoria 12/12): o caminho do cofre não é exposto ao
   // renderer — ele não precisa dele para nada.
-  ipcMain.handle('app:info', async (event) => {
-    assertTrustedSender(event);
-    return {
+  ipcMain.handle('app:info', canalProtegido(
+    {
+      urlPropria, senderEsperado, esquema: esquemaSemArgumentos,
+      recusa: null, lancarNaRecusa: true,
+    },
+    async () => ({
       version: app.getVersion(),
       platform: process.platform,
       electron: process.versions.electron,
       chrome: process.versions.chrome,
       node: process.versions.node,
       vault: vaultInfo(userData),
-    };
-  });
+    }),
+  ));
 }
 
 registerProtocol();
@@ -384,8 +467,10 @@ if (!gotSingleInstanceLock) {
 void app.whenReady().then(() => {
   if (!gotSingleInstanceLock) return;
   loadApprovedRoots();
+  registrarPermissoesNegadasPorPadrao();
   registerIpc();
   createWindow();
+  verificarAtualizacoes();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -395,7 +480,7 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-// O app nunca usa rede: bloqueia qualquer tentativa de navegação externa.
+// Navegação externa bloqueada: a interface só vive no protocolo próprio.
 app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', (event, url) => {
@@ -405,4 +490,5 @@ app.on('web-contents-created', (_event, contents) => {
   });
 });
 
-// O app nunca usa rede: nenhuma origem externa é buscada pelo processo main.
+// A única rede do processo main é a checagem de atualização do app
+// empacotado (verificarAtualizacoes), sem dado da biblioteca.

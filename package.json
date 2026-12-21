@@ -1,8 +1,21 @@
 {
+  "author": "Manoel Victor Duarte <victorduarterabelo@gmail.com>",
   "build": {
     "appId": "com.manoelvictor.fotosagrupa",
+    "appImage": {
+      "artifactName": "${name}-${version}-${arch}.${ext}"
+    },
     "directories": {
       "output": "release"
+    },
+    "electronFuses": {
+      "enableCookieEncryption": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "enableNodeCliInspectArguments": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "grantFileProtocolExtraPrivileges": false,
+      "onlyLoadAppFromAsar": true,
+      "runAsNode": false
     },
     "extraResources": [
       {
@@ -18,25 +31,31 @@
     "linux": {
       "category": "Graphics",
       "description": "Organização local de fotos por rosto — 100% offline e privada.",
+      "icon": "build/icon.png",
+      "syncDesktopName": true,
       "target": [
         "AppImage",
         "deb"
-      ],
-      "icon": "build/icon.png",
-      "syncDesktopName": true
+      ]
     },
     "productName": "Fotos Agrupa",
-    "publish": null
+    "publish": {
+      "owner": "ManoelVictorD",
+      "provider": "github",
+      "repo": "fotos-agrupa"
+    }
   },
   "dependencies": {
     "@fontsource/fraunces": "5.3.1",
     "@fontsource/inter": "5.3.1",
     "@vladmandic/face-api": "1.7.15",
+    "electron-updater": "6.8.11",
     "jszip": "3.10.2",
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },
   "description": "Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.",
+  "desktopName": "Fotos Agrupa",
   "devDependencies": {
     "@eslint/js": "9.39.2",
     "@testing-library/dom": "10.4.2",
@@ -66,13 +85,14 @@
   "engines": {
     "node": ">=24.24.0"
   },
+  "homepage": "https://github.com/ManoelVictorD/fotos-agrupa",
   "main": "dist-electron/electron/main.js",
   "name": "fotos-agrupa",
   "overrides": {
     "glob": "^14.0.6",
     "minimatch": "^11.0.8",
-    "tinypool": "2.2.0",
-    "tar": "^8.1.7"
+    "tar": "^8.1.7",
+    "tinypool": "2.2.0"
   },
   "private": true,
   "scripts": {
@@ -82,20 +102,17 @@
     "console-check": "node scripts/console-check.mjs",
     "dev": "vite",
     "dev:electron": "npm run build:electron && electron .",
-    "dist": "npm run build && electron-builder --linux AppImage deb",
+    "dist": "npm run build && electron-builder --linux AppImage deb --publish never",
+    "format-check": "node scripts/format-check.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "electron .",
+    "teclado-check": "node scripts/teclado-check.mjs",
     "test": "vitest run",
-    "typecheck": "tsc -b --noEmit",
     "test:coverage": "vitest run --coverage",
     "test:mutation": "node scripts/mutation-check.mjs",
     "test:ui-elevacao": "node scripts/elevacao-ui.mjs",
-    "teclado-check": "node scripts/teclado-check.mjs",
-    "format-check": "node scripts/format-check.mjs"
+    "typecheck": "tsc -b --noEmit"
   },
-  "version": "1.0.0",
-  "homepage": "https://github.com/ManoelVictorD/fotos-agrupa",
-  "author": "Manoel Victor Duarte <victorduarterabelo@gmail.com>",
-  "desktopName": "Fotos Agrupa"
+  "version": "1.0.0"
 }

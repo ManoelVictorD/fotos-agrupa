@@ -1,6 +1,10 @@
 name: release
-# Release fechada (ESP-19): tag SemVer -> SBOM + atestacao de proveniencia
-# + artefato. Rollback: docs/ROLLBACK.md. Actions pinadas por SHA (A17).
+# Release fechada (ESP-19): tag SemVer -> instaladores Linux (AppImage
+# e deb) + latest-linux.yml do electron-updater (ESP-08) + SBOM +
+# atestacao de proveniencia. Sem certificado de assinatura de codigo:
+# o AppImage confere o sha512 do latest-linux.yml servido por HTTPS
+# pelo GitHub; o deb e instalacao manual. Rollback: docs/ROLLBACK.md.
+# Actions pinadas por SHA (A17).
 on:
   push:
     tags: ['v*.*.*']
@@ -14,20 +18,35 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: {persist-credentials: false}
+      - name: Setup Node.js 24.24.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+      - name: Dependencias de sistema para o empacotamento
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xdg-utils libatspi2.0-0 libuuid1 libsecret-1-0
+      - name: Empacotar instaladores Linux
+        run: npm run dist
       - name: SBOM (SPDX)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with: {path: ., format: spdx-json, output-file: sbom.spdx.json}
       - name: Atestacao de proveniencia
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with: {subject-path: sbom.spdx.json}
-      - name: Publicar release com SBOM
+      - name: Publicar release com instaladores e SBOM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" sbom.spdx.json \
+            release/*.AppImage release/*.deb release/latest-linux.yml \
             --title "$GITHUB_REF_NAME" --generate-notes || \
-          gh release upload "$GITHUB_REF_NAME" sbom.spdx.json --clobber
+          gh release upload "$GITHUB_REF_NAME" sbom.spdx.json \
+            release/*.AppImage release/*.deb release/latest-linux.yml --clobber
