@@ -30,7 +30,7 @@
     ],
     "linux": {
       "category": "Graphics",
-      "description": "Organização local de fotos por rosto — 100% offline e privada.",
+      "description": "Organiza\u00e7\u00e3o local de fotos por rosto \u2014 100% offline e privada.",
       "icon": "build/icon.png",
       "syncDesktopName": true,
       "target": [
@@ -91,7 +91,7 @@
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },
-  "description": "Organização local de fotos por rosto — 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.",
+  "description": "Organiza\u00e7\u00e3o local de fotos por rosto \u2014 100% offline e privada. Agrupa suas fotos por pessoa sem enviar nada para a nuvem.",
   "desktopName": "Fotos Agrupa",
   "devDependencies": {
     "@eslint/js": "9.39.2",
@@ -129,7 +129,9 @@
     "glob": "^14.0.6",
     "minimatch": "^11.0.8",
     "tar": "^8.1.7",
-    "tinypool": "2.2.0"
+    "tinypool": "2.2.0",
+    "plist": "^5.2.2",
+    "semver": "^7.8.6"
   },
   "private": true,
   "scripts": {
