@@ -144,6 +144,7 @@
     "dist": "npm run build && electron-builder --linux AppImage deb --publish never",
     "format-check": "node scripts/format-check.mjs",
     "lint": "eslint .",
+    "design-lint": "node scripts/design-lint.mjs",
     "preview": "vite preview",
     "start": "electron .",
     "teclado-check": "node scripts/teclado-check.mjs",
