@@ -8,3 +8,45 @@
 @import "./css/inicio-e-pessoas.css";
 @import "./css/fotos-e-pessoa.css";
 @import "./css/progresso-e-privacidade.css";
+
+/* Cores forcadas do sistema (ESP-16): terracota, salvia e papel saem
+   e entram Canvas, CanvasText, ButtonFace, ButtonText e Highlight.
+   A foto em si nao muda; o que ganha borda e peso e o estado ao redor
+   dela: anel do rosto detectado, filtro ativo, progresso do
+   escaneamento, selo de privacidade e avisos de erro e de sucesso. */
+@media (forced-colors: active) {
+  body, .app, .content, .sidebar { background: Canvas; color: CanvasText; }
+  .topbar { background: Canvas; color: CanvasText; border-bottom: 1px solid CanvasText; }
+  .brand-tag, .side-note, .scan-meta, .kv dd, .person-meta, footer.app-foot { color: CanvasText; }
+  a { color: LinkText; }
+  .privacy-badge { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .privacy-badge .dot { background: Highlight; border: 1px solid CanvasText; }
+  .btn { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; box-shadow: none; }
+  .btn-primary { border: 1px solid ButtonText; outline: 1px solid ButtonText; font-weight: bold; }
+  .btn-sage { border: 1px dashed ButtonText; }
+  .btn-ghost { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .btn-danger { background: Canvas; color: CanvasText; border: 1px solid CanvasText; outline: 1px dashed CanvasText; font-weight: bold; }
+  .btn:disabled { color: GrayText; border: 1px dashed GrayText; outline: none; }
+  .chip { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .chip.active { background: Highlight; color: HighlightText; border: 1px solid Highlight; outline: 1px solid Highlight; font-weight: bold; }
+  .search, input, select, textarea { background: Field; color: FieldText; border: 1px solid FieldText; }
+  input::placeholder { color: GrayText; }
+  input[type="range"] { accent-color: Highlight; }
+  .hero, .panel, .scan-box, .person-card, .stat { background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  .hero-stamp { background: Canvas; color: CanvasText; border: 1px solid CanvasText; outline: 1px solid CanvasText; font-weight: bold; }
+  .person-unnamed { color: CanvasText; font-style: italic; text-decoration: underline dotted; }
+  .photo-tile { background: Canvas; border: 1px solid CanvasText; box-shadow: none; }
+  .photo-tile .caption { background: Canvas; color: CanvasText; border-top: 1px solid CanvasText; }
+  .face-ring { border: 1px solid Highlight; outline: 1px solid CanvasText; box-shadow: none; }
+  .progress { background: Canvas; border: 1px solid CanvasText; }
+  .progress > div { background: Highlight; }
+  .alert { background: Canvas; color: CanvasText; }
+  .alert-error { border: 1px solid CanvasText; outline: 1px solid CanvasText; font-weight: bold; }
+  .alert-ok { border: 1px solid CanvasText; }
+  .empty-note { background: Canvas; color: CanvasText; border: 1px dashed CanvasText; }
+  .lightbox { background: Canvas; color: CanvasText; }
+  .lightbox-bar { color: CanvasText; }
+  .lightbox-bar .btn-ghost { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
