@@ -6,6 +6,7 @@
 - ESP-17 (2026-12-21): `src/index.css` de 855 linhas fatiado por responsabilidade em `src/css/` (5 fatias, maior com 198 linhas), cascata identica byte a byte; guarda anti-monolito passou a varrer `.css` e teste novo trava teto de 800 linhas e ordem dos imports.
 
 ### Adicionado
+- Qualidade adaptativa por GPU medida (A169, 2026-12-23): tier define backend de deteccao (WebGL, wasm ou cpu) e tamanho de entrada, com benchmark de tempo de inferencia e fallback visivel sem WebGL no progresso do escaneamento.
 - Elevações ESP-01–21 aplicadas (2026-12-18): molde universal de especialistas, catálogo de boas práticas por disciplina, release fechada com SBOM/atestação, acessibilidade de teclado e transversal de repositório.
 
 Todas as mudanças relevantes deste projeto, em ordem cronológica inversa.

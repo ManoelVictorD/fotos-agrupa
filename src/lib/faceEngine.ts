@@ -16,6 +16,55 @@
 // nativa tfjs-node e garante que o código testado é o mesmo do app.
 import * as faceapi from '@vladmandic/face-api/dist/face-api.esm.js';
 import type { DetectedFace } from './types';
+import {
+  MonitorQualidadeAdaptativa,
+  classificaGpuTier,
+  perfilQualidadeAdaptativa,
+  sondaSinaisGpu,
+  type GpuTier,
+} from './gpu-quality';
+
+// Qualidade adaptativa por GPU medida (A169): o tier define backend e
+// tamanho de entrada da deteccao. Sem WebGL utilizavel, o fallback
+// visivel e wasm/cpu com a mesma acao e o mesmo agrupamento, so mais
+// lento. A animacao de progresso respeita prefers-reduced-motion no
+// CSS (src/css/progresso-e-privacidade.css).
+export type BackendFacial = 'webgl' | 'wasm' | 'cpu' | 'indefinido';
+
+export interface EstadoMotorFacial {
+  tier: GpuTier;
+  backend: BackendFacial;
+  inputSize: number;
+  fallbackSemWebgl: boolean;
+}
+
+const INPUT_POR_TIER: Record<GpuTier, number> = {
+  alto: 512,
+  medio: 416,
+  baixo: 320,
+  'sem-webgl': 320,
+};
+
+let estadoMotor: EstadoMotorFacial = {
+  tier: 'medio',
+  backend: 'indefinido',
+  inputSize: INPUT_POR_TIER.medio,
+  fallbackSemWebgl: false,
+};
+
+export function estadoMotorFacial(): EstadoMotorFacial {
+  return { ...estadoMotor };
+}
+
+// Benchmark de tempo de inferencia: foto lenta degrada o tamanho de
+// entrada um nivel; rapida sustentada sobe um nivel.
+const monitorInferencia = new MonitorQualidadeAdaptativa(
+  'medio',
+  (tier) => {
+    estadoMotor = { ...estadoMotor, tier, inputSize: INPUT_POR_TIER[tier] };
+  },
+  { amostrasMinimas: 45, limiteLentoMs: 1200, limiteRapidoMs: 250 },
+);
 
 let modelsLoaded = false;
 let modelsBaseUrl = '';
@@ -56,6 +105,15 @@ export async function loadFaceModels(baseUrl: string): Promise<void> {
   // backend wasm de uma vez; se houver, deixar o tfjs escolher o webgl
   // (o mais rápido). O await de setBackend + ready garante o backend
   // inicializado antes de carregar os modelos.
+  // Tier medido antes de escolher o backend (A169).
+  const tierMedido = classificaGpuTier(sondaSinaisGpu());
+  estadoMotor = {
+    tier: tierMedido,
+    backend: 'indefinido',
+    inputSize: INPUT_POR_TIER[tierMedido],
+    fallbackSemWebgl: tierMedido === 'sem-webgl',
+  };
+  monitorInferencia.tier = tierMedido === 'sem-webgl' ? 'baixo' : tierMedido;
   try {
     const glAttrs = {
       alpha: false,
@@ -69,9 +127,30 @@ export async function loadFaceModels(baseUrl: string): Promise<void> {
     const probe =
       document.createElement('canvas').getContext('webgl2', glAttrs) ??
       document.createElement('canvas').getContext('webgl', glAttrs);
-    if (!probe) {
-      await tf.setBackend?.('wasm');
+    // Degradacao digna: GPU forte/media usa WebGL; tier baixo e
+    // sem-webgl vao para wasm; se wasm falhar, cpu. Nunca sem saida.
+    const perfil = perfilQualidadeAdaptativa(estadoMotor.tier);
+    const preferido: BackendFacial =
+      probe && perfil.antialias ? 'webgl' : 'wasm'; // antialias so nos tiers alto/medio
+    const tentativas: BackendFacial[] =
+      preferido === 'webgl' ? ['webgl', 'wasm', 'cpu'] : ['wasm', 'cpu'];
+    let backend: BackendFacial = 'indefinido';
+    for (const candidato of tentativas) {
+      try {
+        const ok = await tf.setBackend?.(candidato);
+        if (ok !== false) {
+          backend = candidato;
+          break;
+        }
+      } catch {
+        // Tenta o proximo backend da lista.
+      }
     }
+    estadoMotor = {
+      ...estadoMotor,
+      backend,
+      fallbackSemWebgl: backend !== 'webgl',
+    };
     await tf.ready?.();
   } catch {
     // Sem canvas (ambiente de teste) — o tfjs escolhe sozinho.
@@ -100,10 +179,18 @@ export async function detectFaces({ image, photoId }: DetectedFaceInput): Promis
   if (!modelsLoaded) {
     throw new Error('Modelos faciais ainda não carregados — chame loadFaceModels antes de detectar.');
   }
+  const inicio = performance.now();
   const detections = await faceapi
-    .detectAllFaces(image, new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.5 }))
+    .detectAllFaces(
+      image,
+      new faceapi.TinyFaceDetectorOptions({
+        inputSize: estadoMotor.inputSize,
+        scoreThreshold: 0.5,
+      }),
+    )
     .withFaceLandmarks()
     .withFaceDescriptors();
+  monitorInferencia.registrarFrame(performance.now() - inicio);
   return detections.map((d, i) => ({
     key: `${photoId}:${i}`,
     box: {
@@ -121,4 +208,10 @@ export async function detectFaces({ image, photoId }: DetectedFaceInput): Promis
 export function __resetFaceEngineForTests(): void {
   modelsLoaded = false;
   modelsBaseUrl = '';
+  estadoMotor = {
+    tier: 'medio',
+    backend: 'indefinido',
+    inputSize: INPUT_POR_TIER.medio,
+    fallbackSemWebgl: false,
+  };
 }
