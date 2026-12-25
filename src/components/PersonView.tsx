@@ -48,7 +48,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
     const trimmed = nameDraft.trim();
     if (trimmed === '') {
       onChange({ ...state, groups: state.groups.map((g) => (g.id === groupId ? { ...g, name: null } : g)) });
-      setNotice('Nome removido — a pessoa voltou a ser “Sem nome”.');
+      setNotice('Nome removido, a pessoa voltou a ser “Sem nome”.');
       return;
     }
     if (!isValidPersonName(trimmed)) {
@@ -95,7 +95,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
         );
         if (zip.metadataUnknown > 0) {
           parts.push(
-            `${zip.metadataUnknown} foto(s) em formato não reconhecido foram exportadas como estão — confira os metadados antes de compartilhar.`,
+            `${zip.metadataUnknown} foto(s) em formato não reconhecido foram exportadas como estão, confira os metadados antes de compartilhar.`,
           );
         }
       } else {
@@ -122,7 +122,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
     if (!lightboxPhoto || !lightboxFace) return;
     const next = ungroupFace(state, lightboxFace.key);
     onChange(next);
-    setNotice('Rosto removido desta pessoa — foi para “Sem grupo”.');
+    setNotice('Rosto removido desta pessoa, foi para “Sem grupo”.');
     setLightboxPhoto(null);
   };
 

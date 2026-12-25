@@ -10,7 +10,7 @@ export function ScanProgressView({ progress, onCancel }: { progress: ScanProgres
     <div className="scan-box" role="status">
       <h2>Organizando as suas fotos…</h2>
       <p className="scan-meta">
-        Detectando rostos localmente — nada sai do seu computador.
+        Detectando rostos localmente, nada sai do seu computador.
       </p>
       <p className="scan-meta" data-gpu-tier={motor.tier} data-fallback-sem-webgl={motor.fallbackSemWebgl}>
         {motor.fallbackSemWebgl

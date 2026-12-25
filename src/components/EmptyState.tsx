@@ -18,8 +18,7 @@ export function EmptyState({
         Sem nuvem. Sem conta. Sem ninguém olhando.
       </h1>
       <p className="lede">
-        O Fotos Agrupa escaneia uma pasta do seu computador, encontra os rostos em cada foto e agrupa tudo por pessoa —
-        com os modelos rodando na sua máquina. Suas fotos nunca saem daqui.
+        O Fotos Agrupa escaneia uma pasta do seu computador, encontra os rostos em cada foto e agrupa tudo por pessoa, com os modelos rodando na sua máquina. Suas fotos nunca saem daqui.
       </p>
       <div className="hero-actions">
         <button type="button" className="btn btn-primary" onClick={onPickFolder} disabled={busy}>
@@ -33,7 +32,7 @@ export function EmptyState({
         <div className="step">
           <span className="num">1</span>
           <h2>Escolha a pasta</h2>
-          <p>Uma pasta com fotos do computador — ou a demonstração, com 4 pessoas fictícias em 12 fotos.</p>
+          <p>Uma pasta com fotos do computador, ou a demonstração, com 4 pessoas fictícias em 12 fotos.</p>
         </div>
         <div className="step">
           <span className="num">2</span>
@@ -50,7 +49,7 @@ export function EmptyState({
         <h2>O que acontece com as suas fotos</h2>
         <ul>
           <li>
-            <strong>Nada é enviado:</strong> nenhuma foto, rosto ou nome sai do computador — não há servidor, conta nem
+            <strong>Nada é enviado:</strong> nenhuma foto, rosto ou nome sai do computador, não há servidor, conta nem
             telemetria.
           </li>
           <li>

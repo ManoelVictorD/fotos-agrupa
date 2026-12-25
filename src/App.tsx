@@ -197,7 +197,7 @@ export default function App() {
         setFilter('all');
         setProgress(null);
         setNotice(
-          `Pronto: ${result.photos.length} fotos, ${result.groups.length} ${result.groups.length === 1 ? 'pessoa' : 'pessoas'} encontradas — tudo local.`,
+          `Pronto: ${result.photos.length} fotos, ${result.groups.length} ${result.groups.length === 1 ? 'pessoa' : 'pessoas'} encontradas, tudo local.`,
         );
       } catch (e) {
         setProgress(null);
@@ -507,7 +507,7 @@ export default function App() {
             <PrivacyPanel
               state={library}
               vault={vault}
-              envLabel={env === 'electron' ? 'App desktop (Electron) — dados no seu computador' : 'Navegador (demo web) — dados neste navegador'}
+              envLabel={env === 'electron' ? 'App desktop (Electron), dados no seu computador' : 'Navegador (demo web), dados neste navegador'}
               onClear={onClear}
               cleared={cleared}
             />
@@ -529,7 +529,7 @@ export default function App() {
               <div className="section-head">
                 <h2>Fotos sem rosto</h2>
                 <p>
-                  {noFacePhotos.length} {noFacePhotos.length === 1 ? 'foto' : 'fotos'} sem nenhum rosto detectado — paisagens,
+                  {noFacePhotos.length} {noFacePhotos.length === 1 ? 'foto' : 'fotos'} sem nenhum rosto detectado, paisagens,
                   objetos ou rostos que o modelo não reconheceu.
                 </p>
               </div>
@@ -638,7 +638,7 @@ export default function App() {
       </div>
 
       <footer className="app-foot">
-        <span>Fotos Agrupa — organização local de fotos por rosto.</span>
+        <span>Fotos Agrupa, organização local de fotos por rosto.</span>
         <span>100% offline · sem conta · sem nuvem · código aberto (MIT).</span>
         <span>Modelos faciais: face-api.js (TinyFaceDetector + faceRecognitionNet), rodando neste aparelho.</span>
       </footer>

@@ -20,26 +20,26 @@ export function PrivacyPanel({
   const stats = state ? computeStats(state) : null;
   return (
     <div className="panel">
-      <h2>Privacidade — o que o app sabe de você</h2>
+      <h2>Privacidade: o que o app sabe de você</h2>
       <p>
         Resposta curta: <strong>só o que está nesta tela</strong>. O Fotos Agrupa não tem servidor, não tem conta, não tem
         telemetria e não faz nenhuma requisição de rede. A prova está no código: procure por <code>fetch</code> para
-        qualquer endereço externo — só existem leituras de arquivos locais.
+        qualquer endereço externo, só existem leituras de arquivos locais.
       </p>
       <dl className="kv">
         <dt>Ambiente</dt>
         <dd>{envLabel}</dd>
         <dt>Cofre local</dt>
-        <dd>{vault ? (vault.exists ? 'Existe — biblioteca cifrada guardada' : 'Ainda não criado') : 'Carregando…'}</dd>
+        <dd>{vault ? (vault.exists ? 'Existe, biblioteca cifrada guardada' : 'Ainda não criado') : 'Carregando…'}</dd>
         <dt>Chave do cofre</dt>
         <dd>
           {vault?.keyStorage === 'safe-storage'
             ? 'Cofre do sistema operacional (DPAPI / Keychain / libsecret)'
             : vault?.keyStorage === 'indexeddb-aes-gcm'
-              ? 'Chave AES-GCM no IndexedDB do navegador (modo web — ver THREAT-MODEL.md)'
+              ? 'Chave AES-GCM no IndexedDB do navegador (modo web, ver THREAT-MODEL.md)'
               : vault?.keyStorage === 'file-0600'
-                ? 'Arquivo com permissão 0600 (o cofre do SO não estava disponível — ver THREAT-MODEL.md)'
-                : '—'}
+                ? 'Arquivo com permissão 0600 (o cofre do SO não estava disponível, ver THREAT-MODEL.md)'
+                : '-'}
         </dd>
         <dt>Criptografia</dt>
         <dd>AES-256-GCM (biblioteca inteira: caminhos, hashes, embeddings, nomes e miniaturas)</dd>
@@ -64,7 +64,7 @@ export function PrivacyPanel({
       <h3 style={{ fontSize: 17, marginTop: 20 }}>Apagar tudo</h3>
       <p>
         Apaga o cofre local (biblioteca, nomes e miniaturas) e a chave. As suas fotos originais <strong>não</strong> são
-        tocadas — elas continuam na pasta de onde vieram.
+        tocadas, elas continuam na pasta de onde vieram.
       </p>
       {cleared && (
         <div className="alert alert-ok" role="status">
@@ -77,7 +77,7 @@ export function PrivacyPanel({
       <h3 style={{ fontSize: 17, marginTop: 24 }}>Fotos de demonstração</h3>
       <p>
         As 12 fotos da biblioteca de demonstração são retratos gerados por IA de pessoas fictícias (Lúcia, Rafael,
-        Sofia e Carlos) — ninguém real. Elas existem para você testar o agrupamento sem expor as suas fotos.
+        Sofia e Carlos), ninguém real. Elas existem para você testar o agrupamento sem expor as suas fotos.
       </p>
     </div>
   );

@@ -53,7 +53,7 @@ export function PeopleGrid({
         <p>
           <strong>Nenhuma pessoa encontrada com esse filtro.</strong>
         </p>
-        <p>Tente outra busca ou outro filtro — ou escaneie mais fotos.</p>
+        <p>Tente outra busca ou outro filtro, ou escaneie mais fotos.</p>
       </div>
     );
   }

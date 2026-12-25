@@ -177,7 +177,7 @@ export interface DetectedFaceInput {
  */
 export async function detectFaces({ image, photoId }: DetectedFaceInput): Promise<DetectedFace[]> {
   if (!modelsLoaded) {
-    throw new Error('Modelos faciais ainda não carregados — chame loadFaceModels antes de detectar.');
+    throw new Error('Modelos faciais ainda não carregados, chame loadFaceModels antes de detectar.');
   }
   const inicio = performance.now();
   const detections = await faceapi

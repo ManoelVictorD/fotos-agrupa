@@ -204,7 +204,7 @@ function createWindow(): void {
     height: 860,
     minWidth: 960,
     minHeight: 640,
-    title: 'Fotos Agrupa — suas fotos, suas pessoas, só no seu computador',
+    title: 'Fotos Agrupa: suas fotos, suas pessoas, só no seu computador',
     backgroundColor: '#FAF3E7',
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
