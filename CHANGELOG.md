@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Corrigido
+- Baseline visual atualizada após a remoção de travessão do texto visível, com captura revisada e teto de diff intacto (auditoria quíntupla de 2026-12-25).
 - ESP-17 (2026-12-21): `src/index.css` de 855 linhas fatiado por responsabilidade em `src/css/` (5 fatias, maior com 198 linhas), cascata identica byte a byte; guarda anti-monolito passou a varrer `.css` e teste novo trava teto de 800 linhas e ordem dos imports.
 
 ### Adicionado
