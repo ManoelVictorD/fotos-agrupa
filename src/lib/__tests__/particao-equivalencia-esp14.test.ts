@@ -58,3 +58,23 @@ describe('fuse RunAsNode desativado', () => {
     expect(verificador).toContain('runAsNode');
   });
 });
+
+describe('freio completo: aceitos, contadores e memória entre aberturas', () => {
+  it('aceitando nunca recusa e os contadores contam os dois lados', () => {
+    const freio = new FreioAtualizacaoFotos(1000);
+    for (let i = 0; i < 4; i += 1) {
+      expect(freio.podeChamar(1000 + i, 0)).toBe(true);
+      freio.registrarAceito(1000 + i);
+    }
+    expect(freio.probabilidadeRecusa(2000)).toBe(0);
+    expect(freio.contadores()).toEqual({ inicioJanelaMs: 1000, tentados: 4, aceitos: 4 });
+  });
+  it('contadores salvos dentro da janela são restaurados', () => {
+    const salvo = { inicioJanelaMs: 0, tentados: 20, aceitos: 0 };
+    const freio = new FreioAtualizacaoFotos(5000, salvo);
+    expect(freio.podeChamar(6000, 0)).toBe(false);
+    const vencido = new FreioAtualizacaoFotos(43200000 + 1, salvo);
+    expect(vencido.podeChamar(43200000 + 2, 0)).toBe(true);
+    expect(vencido.contadores().tentados).toBe(1);
+  });
+});
