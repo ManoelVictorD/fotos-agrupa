@@ -77,3 +77,7 @@ pago está nomeado no fim, com a fonte, sem fingimento.
   https://developer.apple.com/programs/enroll/ ), para emitir o
   certificado Developer ID e notarizar. Sem isso não há
   notarização; vale a assinatura ad-hoc descrita acima.
+
+## Fuse RunAsNode (ESP-08, A183), 2026-12-27
+
+O empacotamento desliga `runAsNode` em `build.electronFuses`, então `ELECTRON_RUN_AS_NODE` é ignorado pelo binário entregue e ele não vira Node genérico com acesso à biblioteca de fotos. Prova no executável por `scripts/verificar-fuses.mjs` no CI, com trava nova no teste de partição guardando configuração e esperado.

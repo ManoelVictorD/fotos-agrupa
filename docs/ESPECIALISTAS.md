@@ -141,3 +141,16 @@ dmg/zip e AppImage/deb, release com SHA256SUMS, assinatura cosign
 keyless verificada, SBOM por SO e proveniência, macOS ad-hoc.
 Resta só o impossível sem pagar, nomeado com fonte em
 `docs/DESKTOP.md`: Authenticode e notarização.
+
+## Passada ESP-08 a ESP-14 em 2026-12-27 (baseline A183)
+
+Vereditos amarrados ao HEAD base `a7ca889fa0378e0e7198f3b967c544c16d95e6f1` e aplicados no commit
+desta passada, um dono por repositório, sem exceção escondida.
+
+- ESP-08 desktop: PASSA. `runAsNode: false` no empacotamento Electron, fuse wire provado no binário por `scripts/verificar-fuses.mjs` e trava de teste nova; `ELECTRON_RUN_AS_NODE` é ignorado no app que agrupa fotos por rosto.
+- ESP-09 IoT: N/A nomeado. Sem firmware, câmera de vigilância ou aparelho; as fotos vêm de pasta escolhida pela pessoa e o reconhecimento roda no próprio computador.
+- ESP-10 cloud e SRE: PASSA. Freio adaptativo persistido na checagem de atualização das Releases do GitHub (`src/lib/freioAtualizacaoFotos.ts`, janela de 12 horas, fator 2), ligado no processo principal; foto e embedding nunca entram em requisição.
+- ESP-11 ofensiva: N/A nomeado. Nenhum WebSocket em código ou dependência; interface e processo principal usam IPC validado, e a varredura é local.
+- ESP-12 defensiva: PASSA. Tipos decididos antes da entrega: partição do agrupamento por embedding, freio de atualização e trava do fuse, porque revisão não prova embedding inválido nem recusa local; CI com cobertura e lint executou, achados triados, nenhum aberto nesta passada.
+- ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` tratando rosto como dado sensível, com biblioteca, nomes e exportação sob controle de quem organiza as fotos.
+- ESP-14 QA: PASSA. `src/lib/__tests__/particao-equivalencia-esp14.test.ts` exerce 7 de 7 partições de `clusterFaces`, incluindo NaN, dimensão errada e limiar inválido.

@@ -18,3 +18,7 @@
   A requisição leva o endereço IP e a versão do app ao GitHub, sem
   nenhum dado do estado local, que nunca sai da máquina. A demo web
   não faz essa consulta.
+
+## Programa de governança em privacidade (LGPD, art. 50), 2026-12-27
+
+Rosto é dado pessoal sensível: a biblioteca guarda caminhos das fotos, embeddings de 128 dimensões, grupos e nomes que a pessoa atribui, tudo local e offline. Regras do programa: nenhum embedding sai da máquina, modelo de reconhecimento é baixado uma vez em instalação e não recebe foto, exportação em zip só por ação expressa e nome de pessoa é opcional. Risco avaliado: vazar a biblioteca revela quem aparece com quem; salvaguardas são cofre local, permissão restrita, descarte de embedding inválido e ausência de telemetria e de conta. Plano de incidente: apagar cópias vazadas da origem, trocar credenciais da máquina, avaliar comunicação conforme o art. 48 e registrar pelo `SECURITY.md`. Efetividade demonstrável: testes de cofre, IPC e agrupamento no CI, demo sem envio e revisão desta seção a cada rotação.
