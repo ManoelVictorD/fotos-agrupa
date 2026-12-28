@@ -52,3 +52,11 @@ export function cropFace(img: HTMLImageElement | HTMLCanvasElement, box: FaceBox
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
   return canvas.toDataURL('image/jpeg', 0.8);
 }
+
+/** srcset honesto da miniatura (ESP-15): so declara largura que existe.
+ *  Sem a miniatura pequena (biblioteca antiga), devolve undefined e a
+ *  tela usa apenas o src de 320px. */
+export function thumbSrcSet(photo: { thumb: string; thumbPequena?: string }): string | undefined {
+  if (!photo.thumbPequena || photo.thumbPequena === photo.thumb) return undefined;
+  return `${photo.thumbPequena} 160w, ${photo.thumb} 320w`;
+}

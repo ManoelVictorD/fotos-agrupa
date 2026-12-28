@@ -154,3 +154,33 @@ desta passada, um dono por repositório, sem exceção escondida.
 - ESP-12 defensiva: PASSA. Tipos decididos antes da entrega: partição do agrupamento por embedding, freio de atualização e trava do fuse, porque revisão não prova embedding inválido nem recusa local; CI com cobertura e lint executou, achados triados, nenhum aberto nesta passada.
 - ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` tratando rosto como dado sensível, com biblioteca, nomes e exportação sob controle de quem organiza as fotos.
 - ESP-14 QA: PASSA. `src/lib/__tests__/particao-equivalencia-esp14.test.ts` exerce 7 de 7 partições de `clusterFaces`, incluindo NaN, dimensão errada e limiar inválido.
+
+## ESP-15 a ESP-21, 2026-12-28
+
+- ESP-15 imagem responsiva: PASSA aplicado. A varredura passou a
+  gerar tambem a miniatura real de 160px ao lado da de 320px, e as
+  grades declaram srcset com as duas larguras e sizes por faixa de
+  tela; biblioteca antiga sem a miniatura pequena nao declara
+  largura que nao tem, e a ampliacao declara sizes de tela cheia.
+- ESP-16 titulo de pagina: PASSA aplicado. Cada vista (pessoas,
+  pessoa aberta, sem rosto, nao agrupados e privacidade) atualiza o
+  titulo da pagina ao abrir, sobre o titulo descritivo do index.html.
+- ESP-17 excecao capturada: PASSA. Varredura executada incluindo
+  scripts de QA; o clique de fechar que podia falhar em silencio no
+  console-check passou a registrar aviso nomeado, e as capturas so
+  com comentario justificam a saida no lugar.
+- ESP-18 variavel de ambiente: PASSA. .env.example novo documenta
+  QA, CI, raiz ESP-14 e endereco de desenvolvimento, sem valor real,
+  com excecao do exemplo no .gitignore.
+- ESP-19 revisao de dependencia: PASSA conferido no ci.yml, pull
+  request, SHA completo e fail-on-severity high.
+- ESP-20 alerta acionavel: PASSA. Criterio proprio no docs/SLO.md
+  para cofre, varredura interrompida e modelo que nao carregou.
+- ESP-21 esquema de dados de modelo: PASSA conferido e registrado.
+  Ha servico de modelo local (deteccao e embedding faciais no
+  aparelho, sem treino neste repo): a entrada so aceita data URL de
+  imagem e limiar entre 0,3 e 0,8, e a saida so persiste depois da
+  validacao de esquema em src/lib/validate.ts, que exige descriptor
+  de exatamente 128 numeros finitos, caixa finita e score entre 0 e
+  1, rejeitando o estado inteiro fora do esquema. A suite
+  validate.test.ts prova descriptor errado e score fora da faixa.

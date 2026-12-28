@@ -120,7 +120,7 @@ try {
     await firstPhoto.click();
     await page.waitForTimeout(800);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: /Fechar/i }).click().catch(() => {});
+    await page.getByRole('button', { name: /Fechar/i }).click().catch((e) => console.error('console-check: fechar a foto ampliada falhou:', e.message));
   }
   await page.getByRole('button', { name: /Todas as pessoas/i }).click();
   await page.waitForTimeout(500);

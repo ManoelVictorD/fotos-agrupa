@@ -21,3 +21,8 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Variaveis de ambiente (exemplo versionado, valores reais fora)
+.env
+.env.*
+!.env.example

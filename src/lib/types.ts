@@ -35,6 +35,9 @@ export interface PhotoRecord {
   faces: DetectedFace[];
   /** Miniatura 320px (data URL JPEG) — vive SÓ dentro do cofre. */
   thumb: string;
+  /** Miniatura 160px para telas estreitas (srcset, ESP-15). Opcional:
+   *  bibliotecas gravadas antes dela seguem validas sem o campo. */
+  thumbPequena?: string;
   /** O usuário marcou "não é foto de pessoa" — some das contagens. */
   ignored: boolean;
 }

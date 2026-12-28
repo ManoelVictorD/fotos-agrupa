@@ -53,10 +53,13 @@ export async function processFiles(
       // Se o canvas 2D falhar (ambiente sem canvas), a própria foto vira a
       // miniatura — o agrupamento não pode depender da miniatura (A10).
       let thumb: string;
+      let thumbPequena: string | undefined;
       try {
         thumb = makeThumbnail(img);
+        thumbPequena = makeThumbnail(img, 160);
       } catch {
         thumb = dataUrl;
+        thumbPequena = undefined;
       }
       const photo: PhotoRecord = {
         id,
@@ -68,6 +71,7 @@ export async function processFiles(
         height: img.naturalHeight,
         faces,
         thumb,
+        thumbPequena,
         ignored: false,
       };
       library.photos.push(photo);

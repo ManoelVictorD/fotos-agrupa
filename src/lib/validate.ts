@@ -93,6 +93,7 @@ function isValidPhoto(value: unknown): boolean {
   if (!isFiniteNonNegative(value.size) || !isFiniteNonNegative(value.modifiedAt)) return false;
   if (!isFiniteNonNegative(value.width) || !isFiniteNonNegative(value.height)) return false;
   if (!isBoundedString(value.thumb, 5_000_000, true)) return false;
+  if (value.thumbPequena !== undefined && !isBoundedString(value.thumbPequena, 5_000_000, true)) return false;
   if (typeof value.ignored !== 'boolean') return false;
   if (!Array.isArray(value.faces) || value.faces.length > MAX_FACES_PER_PHOTO) return false;
   return value.faces.every(isValidFace);

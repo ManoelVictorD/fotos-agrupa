@@ -12,6 +12,7 @@ import { loadFaceModels } from './lib/faceEngine';
 import { computeStats, photosWithoutFaces, searchGroups, ungroupedFacesWithPhotos } from './lib/library';
 import { processFiles, relinkPhotos, type ScanProgress } from './lib/scanPipeline';
 import { isValidThreshold } from './lib/validate';
+import { thumbSrcSet } from './lib/thumbs';
 import { CLUSTER_THRESHOLD, type LibraryState, type PhotoRecord } from './lib/types';
 import { EmptyState } from './components/EmptyState';
 import { PeopleGrid } from './components/PeopleGrid';
@@ -38,6 +39,18 @@ export default function App() {
   const [vault, setVault] = useState<{ keyStorage: string; exists: boolean } | null>(null);
   const [cleared, setCleared] = useState(false);
   const [modelsReady, setModelsReady] = useState(false);
+
+  // Titulo unico por vista (WCAG 2.4.2, ESP-16).
+  useEffect(() => {
+    const titulos: Record<View, string> = {
+      people: 'Pessoas agrupadas | Fotos Agrupa',
+      person: 'Fotos da pessoa | Fotos Agrupa',
+      nofaces: 'Fotos sem rosto | Fotos Agrupa',
+      ungrouped: 'Rostos nao agrupados | Fotos Agrupa',
+      privacy: 'Privacidade da biblioteca | Fotos Agrupa',
+    };
+    document.title = titulos[view];
+  }, [view]);
 
   const fileRegistry = useRef(new Map<string, FileLike>());
   const cancelScanRef = useRef(false);
@@ -541,7 +554,7 @@ export default function App() {
                 <div className="photo-grid">
                   {noFacePhotos.map((photo) => (
                     <div key={photo.id} className="photo-tile" style={{ cursor: 'default' }}>
-                      <img src={photo.thumb} alt={photo.name} loading="lazy" />
+                      <img src={photo.thumb} srcSet={thumbSrcSet(photo)} sizes="(max-width: 640px) 160px, 320px" alt={photo.name} loading="lazy" />
                       <span className="caption">{photo.name}</span>
                       <button
                         type="button"
@@ -572,7 +585,7 @@ export default function App() {
                     const face = photo.faces.find((f) => f.key === faceKey);
                     return (
                       <div key={faceKey} className="photo-tile" style={{ cursor: 'default' }}>
-                        <img src={photo.thumb} alt={photo.name} loading="lazy" />
+                        <img src={photo.thumb} srcSet={thumbSrcSet(photo)} sizes="(max-width: 640px) 160px, 320px" alt={photo.name} loading="lazy" />
                         {face && (
                           <span
                             className="face-ring"

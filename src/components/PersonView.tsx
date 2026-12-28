@@ -6,6 +6,7 @@ import { mergeGroups, moveFaceToGroup, ungroupFace } from '../lib/cluster';
 import { buildGroupZip } from '../lib/exportZip';
 import { photosOfGroup } from '../lib/library';
 import { isValidPersonName } from '../lib/validate';
+import { thumbSrcSet } from '../lib/thumbs';
 import type { LibraryState, PhotoRecord } from '../lib/types';
 import { FaceCover } from './FaceCover';
 
@@ -206,7 +207,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
             const face = photo.faces.find((f) => group.faceKeys.includes(f.key));
             return (
               <button key={photo.id} type="button" className="photo-tile" onClick={() => void openLightbox(photo)}>
-                <img src={photo.thumb} alt={photo.name} loading="lazy" />
+                <img src={photo.thumb} srcSet={thumbSrcSet(photo)} sizes="(max-width: 640px) 160px, 320px" alt={photo.name} loading="lazy" />
                 {face && (
                   <span
                     className="face-ring"
@@ -231,7 +232,7 @@ export function PersonView({ groupId, state, onChange, onBack, readPhotoDataUrl,
             ✕
           </button>
           <div className="lightbox-stage">
-            <img src={lightboxSrc ?? lightboxPhoto.thumb} alt={lightboxPhoto.name} />
+            <img src={lightboxSrc ?? lightboxPhoto.thumb} sizes="100vw" alt={lightboxPhoto.name} />
             {lightboxFace && (
               <span
                 className="face-ring"
