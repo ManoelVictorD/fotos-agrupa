@@ -60,3 +60,7 @@ export function thumbSrcSet(photo: { thumb: string; thumbPequena?: string }): st
   if (!photo.thumbPequena || photo.thumbPequena === photo.thumb) return undefined;
   return `${photo.thumbPequena} 160w, ${photo.thumb} 320w`;
 }
+
+/** sizes das grades de miniatura (ESP-15): larguras reais geradas. */
+// design-lint-allow: sizes de imagem responsiva declara a largura real da miniatura, nao espacamento de layout
+export const THUMB_SIZES = '(max-width: 640px) 160px, 320px';
