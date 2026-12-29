@@ -60,3 +60,29 @@ testes passaram; 3 suítes não carregaram no ambiente local emprestado
 por falta do pacote fake-indexeddb, sem relação com esta correção. A
 CI do repositório instala as dependências próprias. Re-captura da
 página viva após o deploy registrada no relatório da frente.
+
+## Auditoria especializada de 2026-12-29 (correção na mesma passada)
+
+Auditor: AUD-04 (acessibilidade/performance visual). HEAD base
+auditado: 9ad3eeb.
+
+Erro: CLS 0,1761 em 430x900 sob rede lenta (latência 150ms,
+1,6 Mbps, CPU 4x), com deslocamento de 0,1719 aos 2617ms e fontes
+DIV.main e SPAN.privacy-badge. Causa confirmada medindo a geometria
+ao vivo: a marca do topo nasce com 176px na fonte de reserva e
+alarga para 196,53px quando a Fraunces 700 chega; com isso o selo
+de privacidade quebra para a segunda linha, o topo cresce de 60
+para 99,25px e o conteúdo desce 39px.
+
+Correção: largura final da marca reservada desde o primeiro
+desenho pelo token --largura-marca-topo (196,53px, valor medido
+com a fonte carregada) aplicado como min-width em .topbar .brand.
+O selo já nasce na linha final e o visual final não muda em
+nenhuma largura (no desktop a marca natural é mais larga que a
+reserva). Teste de regressão nomeado pelo erro em
+src/lib/__tests__/auditoria-2026-12-29-cls-topbar.test.ts.
+
+Evidência: mesma medição sob rede lenta com a reserva aplicada
+sobre a página viva: CLS de 0,1725 para 0,0007, topo já na altura
+final de 99px no primeiro desenho do conteúdo. Re-medição da
+página viva após o deploy registrada no relatório da frente.
